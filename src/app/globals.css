@@ -1,26 +1,62 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-forest: #123d2b;
+  --color-forest-deep: #09291d;
+  --color-forest-soft: #e8f0e9;
+  --color-ivory: #f8f6f0;
+  --color-paper: #ffffff;
+  --color-ink: #202720;
+  --color-muted: #777d75;
+  --color-border: #e8e4da;
+  --color-sale: #b94b3c;
+
+  --bg-canvas: var(--color-ivory);
+  --bg-surface: var(--color-paper);
+  --bg-subtle: #f1ede4;
+  --border-hairline: var(--color-border);
+  --border-strong: #d3cdc0;
+  --ink-primary: var(--color-ink);
+  --ink-secondary: #515850;
+  --ink-muted: var(--color-muted);
+  --accent: var(--color-forest);
+  --accent-hover: var(--color-forest-deep);
+  --accent-soft: var(--color-forest-soft);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-hairline: var(--border-hairline);
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-sale: var(--color-sale);
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-editorial {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
