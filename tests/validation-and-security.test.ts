@@ -5,6 +5,7 @@ import {
   adminPaymentActionSchema,
   checkoutSchema,
   productSchema,
+  supportQuerySchema,
 } from "@/lib/validations/schemas";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
@@ -25,30 +26,29 @@ const BASE_CHECKOUT = {
 };
 
 describe("Checkout validation (Manual UPI & COD)", () => {
-  it("requires both UTR reference and screenshot path for Manual UPI", () => {
-    const missingBoth = checkoutSchema.safeParse({
-      ...BASE_CHECKOUT,
-      paymentMethod: "upi",
-      utrReference: "",
-      screenshotPath: "",
-    });
-    expect(missingBoth.success).toBe(false);
-
+  it("requires payment screenshot for Manual UPI and keeps UTR optional", () => {
     const missingScreenshot = checkoutSchema.safeParse({
       ...BASE_CHECKOUT,
       paymentMethod: "upi",
-      utrReference: "432198765432",
       screenshotPath: "",
     });
     expect(missingScreenshot.success).toBe(false);
 
-    const validUpi = checkoutSchema.safeParse({
+    const validWithoutUtr = checkoutSchema.safeParse({
+      ...BASE_CHECKOUT,
+      paymentMethod: "upi",
+      utrReference: "",
+      screenshotPath: "user-uuid/proof-uuid.png",
+    });
+    expect(validWithoutUtr.success).toBe(true);
+
+    const validWithUtr = checkoutSchema.safeParse({
       ...BASE_CHECKOUT,
       paymentMethod: "upi",
       utrReference: "432198765432",
       screenshotPath: "user-uuid/proof-uuid.png",
     });
-    expect(validUpi.success).toBe(true);
+    expect(validWithUtr.success).toBe(true);
   });
 
   it("allows Cash on Delivery without screenshot or UTR", () => {
@@ -91,6 +91,28 @@ describe("Product validation", () => {
       stock: 5,
     });
     expect(bad.success).toBe(false);
+  });
+});
+
+describe("Customer help query validation", () => {
+  it("requires either email or phone along with name and message", () => {
+    const missingContact = supportQuerySchema.safeParse({
+      name: "Ananya",
+      email: "",
+      phone: "",
+      subject: "Order Status",
+      message: "When will my order be packed?",
+    });
+    expect(missingContact.success).toBe(false);
+
+    const validWithPhone = supportQuerySchema.safeParse({
+      name: "Ananya",
+      email: "",
+      phone: "+91 9876543210",
+      subject: "Delivery & Shipping",
+      message: "Do you deliver to Mysuru pin codes?",
+    });
+    expect(validWithPhone.success).toBe(true);
   });
 });
 

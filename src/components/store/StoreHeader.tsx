@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ChevronDown,
   Menu,
@@ -35,7 +35,18 @@ export function StoreHeader({
   const [categoryMenuOpen, setCategoryMenuOpen] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [scrolled, setScrolled] = React.useState(false);
+  const [tickerPaused, setTickerPaused] = React.useState(false);
+  const prefersReducedMotion = useReducedMotion();
   const menuRef = React.useRef<HTMLDivElement>(null);
+
+  const shippingTickerText =
+    settings.free_shipping_threshold > 0
+      ? `Free delivery above ₹${settings.free_shipping_threshold.toLocaleString(
+          "en-IN"
+        )}  •  Standard shipping ${formatINR(
+          settings.shipping_charge
+        )}  •  Fresh groceries, pan-India`
+      : settings.store_tagline;
 
   React.useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
@@ -71,25 +82,50 @@ export function StoreHeader({
         scrolled ? "shadow-[0_10px_28px_-16px_rgba(9,41,29,0.2)]" : ""
       }`}
     >
-      {/* 1. Slim Deep-Forest-Green Announcement Bar */}
+      {/* 1. Slim Deep-Forest-Green Announcement Bar (pinned at top with scrolling shipping ticker) */}
       <div className="bg-[#09291D] text-white">
-        <div className="w-full px-3 sm:px-8 lg:px-12 xl:px-16 min-h-9 py-2 flex items-center justify-between text-[11px] sm:text-[13px] leading-snug tracking-wide">
-          <div className="hidden md:flex items-center gap-4 text-white/75">
+        <div className="w-full px-3 sm:px-8 lg:px-12 xl:px-16 min-h-9 py-2 flex items-center justify-between gap-4 text-[11px] sm:text-[13px] leading-snug tracking-wide">
+          <div className="hidden lg:flex items-center gap-4 text-white/75 shrink-0">
             <span>{settings.support_hours}</span>
           </div>
 
-          <div className="mx-auto md:mx-0 flex items-center justify-center gap-1.5 text-center font-medium">
-            <Truck className="h-3.5 w-3.5 text-emerald-300 shrink-0" />
-            <span>
-              {settings.free_shipping_threshold > 0
-                ? `Free delivery above ₹${settings.free_shipping_threshold.toLocaleString(
-                    "en-IN"
-                  )} | Fresh groceries, pan-India`
-                : settings.store_tagline}
-            </span>
+          <div
+            className="flex-1 min-w-0 max-w-2xl mx-auto overflow-hidden"
+            onMouseEnter={() => setTickerPaused(true)}
+            onMouseLeave={() => setTickerPaused(false)}
+          >
+            {prefersReducedMotion ? (
+              <div className="flex items-center justify-center gap-1.5 text-center font-medium truncate">
+                <Truck className="h-3.5 w-3.5 text-emerald-300 shrink-0" />
+                <span className="truncate">{shippingTickerText}</span>
+              </div>
+            ) : (
+              <motion.div
+                animate={tickerPaused ? undefined : { x: ["0%", "-50%"] }}
+                transition={{
+                  repeat: Infinity,
+                  repeatType: "loop",
+                  duration: 22,
+                  ease: "linear",
+                }}
+                className="flex w-max items-center font-medium whitespace-nowrap"
+              >
+                <span className="inline-flex items-center gap-2 pr-14">
+                  <Truck className="h-3.5 w-3.5 text-emerald-300 shrink-0" />
+                  <span>{shippingTickerText}</span>
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="inline-flex items-center gap-2 pr-14"
+                >
+                  <Truck className="h-3.5 w-3.5 text-emerald-300 shrink-0" />
+                  <span>{shippingTickerText}</span>
+                </span>
+              </motion.div>
+            )}
           </div>
 
-          <div className="hidden md:flex items-center gap-4 text-white/85">
+          <div className="hidden md:flex items-center gap-4 text-white/85 shrink-0">
             <Link href="/orders" className="hover:text-white transition-colors">
               Track Order
             </Link>

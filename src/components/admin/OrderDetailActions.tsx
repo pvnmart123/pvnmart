@@ -103,12 +103,14 @@ export function OrderDetailActions({ order }: { order: Order }) {
             )}
           </div>
 
-          <p className="text-xs text-ink-secondary">
-            UTR:{" "}
-            <span className="font-mono font-semibold text-ink">
-              {order.payment_submission?.utr_reference || "N/A"}
-            </span>
-          </p>
+          {order.payment_submission?.utr_reference && (
+            <p className="text-xs text-ink-secondary">
+              UTR:{" "}
+              <span className="font-mono font-semibold text-ink">
+                {order.payment_submission.utr_reference}
+              </span>
+            </p>
+          )}
 
           {order.payment_submission?.screenshot_path && (
             <div>

@@ -7,6 +7,8 @@ import type { Category, Product } from "@/types/database";
 import { slugify } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
 
+const MAX_IMAGES_PER_PRODUCT = 4;
+
 interface ImageDraft {
   imageUrl: string;
   altText: string;
@@ -83,10 +85,22 @@ export function ProductForm({
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files ?? []);
-    if (files.length === 0) return;
+    const remainingSlots = MAX_IMAGES_PER_PRODUCT - images.length;
+    if (remainingSlots <= 0) {
+      setError("Each product supports up to 4 images. Remove one to upload another.");
+      e.target.value = "";
+      return;
+    }
+
+    const selected = Array.from(e.target.files ?? []);
+    if (selected.length === 0) return;
+    const files = selected.slice(0, remainingSlots);
     setUploading(true);
-    setError(null);
+    setError(
+      selected.length > remainingSlots
+        ? `Only ${remainingSlots} more image(s) added (max 4 per product).`
+        : null
+    );
 
     try {
       for (const file of files) {
@@ -102,14 +116,18 @@ export function ProductForm({
           setError(json.error ?? "Failed to upload one or more images.");
           break;
         }
-        setImages((prev) => [
-          ...prev,
-          {
-            imageUrl: json.url,
-            altText: name || "Product image",
-            isPrimary: prev.length === 0,
-          },
-        ]);
+        setImages((prev) =>
+          prev.length >= MAX_IMAGES_PER_PRODUCT
+            ? prev
+            : [
+                ...prev,
+                {
+                  imageUrl: json.url,
+                  altText: name || "Product image",
+                  isPrimary: prev.length === 0,
+                },
+              ]
+        );
       }
     } finally {
       setUploading(false);
@@ -120,6 +138,11 @@ export function ProductForm({
   const handleAddManualUrl = () => {
     const trimmed = manualImageUrl.trim();
     if (!trimmed) return;
+    if (images.length >= MAX_IMAGES_PER_PRODUCT) {
+      setError("Each product supports up to 4 images. Remove one to add another.");
+      return;
+    }
+    setError(null);
     setImages((prev) => [
       ...prev,
       {
@@ -360,11 +383,11 @@ export function ProductForm({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-ink">
-              Product Photography
+              Product Photography ({images.length}/4)
             </h2>
             <p className="text-xs text-ink-muted mt-0.5">
-              Upload multiple images or paste image URLs. Select one primary
-              thumbnail.
+              Upload up to 4 images per product or paste URLs. They rotate
+              automatically on product cards and the product detail page.
             </p>
           </div>
           <label className="inline-flex items-center gap-2 h-9 px-3.5 rounded-md border border-hairline bg-canvas text-xs font-medium text-ink hover:bg-subtle cursor-pointer">

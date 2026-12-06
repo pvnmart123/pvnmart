@@ -2,20 +2,42 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, ShoppingCart } from "lucide-react";
 import type { Product } from "@/types/database";
 import { formatINR } from "@/lib/format";
 import { useCart } from "./CartProvider";
 
+const CARD_SLIDE_INTERVAL_MS = 3500;
+
 export function ProductCard({ product }: { product: Product }) {
   const { addItem, items } = useCart();
   const [justAdded, setJustAdded] = React.useState(false);
+  const [activeImageIndex, setActiveImageIndex] = React.useState(0);
+  const [isHovered, setIsHovered] = React.useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
-  const primaryImage =
-    product.images?.find((img) => img.is_primary)?.image_url ??
-    product.images?.[0]?.image_url ??
-    null;
+  const cardImages = React.useMemo(() => {
+    const sorted = [...(product.images ?? [])].sort((a, b) => {
+      if (a.is_primary !== b.is_primary) return a.is_primary ? -1 : 1;
+      return a.sort_order - b.sort_order;
+    });
+    return sorted.slice(0, 4);
+  }, [product.images]);
+
+  React.useEffect(() => {
+    if (cardImages.length <= 1 || isHovered) return;
+    const timer = window.setInterval(() => {
+      setActiveImageIndex((prev) => (prev + 1) % cardImages.length);
+    }, CARD_SLIDE_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [cardImages.length, isHovered]);
+
+  const primaryImage = cardImages[0]?.image_url ?? null;
+  const activeImage =
+    cardImages[activeImageIndex]?.image_url ?? primaryImage;
+  const activeAlt =
+    cardImages[activeImageIndex]?.alt_text || product.name;
   const hasSale =
     product.sale_price !== null && product.sale_price < product.price;
   const effectivePrice = hasSale ? product.sale_price! : product.price;
@@ -51,6 +73,8 @@ export function ProductCard({ product }: { product: Product }) {
     <motion.article
       whileHover={{ y: -3 }}
       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
       className="group flex h-full flex-col justify-between rounded-[8px] border border-[#EAE6DC] bg-white p-2 sm:p-2.5 transition-shadow duration-300 hover:border-[#123D2B]/30 hover:shadow-[0_14px_30px_-16px_rgba(18,61,43,0.18)]"
     >
       <div>
@@ -58,17 +82,44 @@ export function ProductCard({ product }: { product: Product }) {
           href={`/products/${product.slug}`}
           className="relative block aspect-[4/4.3] w-full overflow-hidden rounded-[6px] bg-[#F8F6F0]"
         >
-          {primaryImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={primaryImage}
-              alt={product.name}
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
-            />
+          {activeImage ? (
+            <AnimatePresence mode="sync" initial={false}>
+              <motion.img
+                key={activeImage}
+                src={activeImage}
+                alt={activeAlt}
+                loading="lazy"
+                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0.01 : 0.45,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+              />
+            </AnimatePresence>
           ) : (
             <div className="flex h-full w-full items-center justify-center text-xs text-[#777D75]">
               No image
+            </div>
+          )}
+
+          {cardImages.length > 1 && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-2 right-2 z-10 flex items-center gap-1 rounded-full bg-[#202720]/45 px-1.5 py-1"
+            >
+              {cardImages.map((img, idx) => (
+                <span
+                  key={img.id || idx}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    idx === activeImageIndex
+                      ? "w-3 bg-white"
+                      : "w-1.5 bg-white/55"
+                  }`}
+                />
+              ))}
             </div>
           )}
 

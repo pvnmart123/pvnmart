@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { CartProvider } from "@/components/store/CartProvider";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { StoreFooter } from "@/components/store/StoreFooter";
+import { HelpWidget } from "@/components/store/HelpWidget";
 import { MotionProvider, ScrollProgressBar } from "@/components/ui/Motion";
 import { getCurrentUser } from "@/lib/auth/guards";
 import {
@@ -27,12 +28,18 @@ async function DynamicHeader() {
 }
 
 async function DynamicFooter() {
-  const [settings, categories] = await Promise.all([
+  const [settings, categories, user] = await Promise.all([
     getStoreSettings(),
     getActiveCategories(),
+    getCurrentUser(),
   ]);
 
-  return <StoreFooter settings={settings} categories={categories} />;
+  return (
+    <>
+      <StoreFooter settings={settings} categories={categories} />
+      <HelpWidget defaultEmail={user?.email ?? null} />
+    </>
+  );
 }
 
 export default function StoreLayout({

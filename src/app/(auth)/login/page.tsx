@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 function LoginFormInner() {
   const router = useRouter();
@@ -80,13 +81,12 @@ function LoginFormInner() {
           >
             Password
           </label>
-          <input
+          <PasswordInput
             id="login-password"
-            type="password"
             required
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="h-10 w-full rounded-md border border-[#E8E4DA] bg-[#F8F6F0] px-3 text-sm text-[#202720] focus:border-[#123D2B] focus:bg-white focus:outline-none"
             placeholder="••••••••"
           />
         </div>

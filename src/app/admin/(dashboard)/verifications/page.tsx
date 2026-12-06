@@ -16,8 +16,8 @@ async function VerificationsContent() {
           Manual UPI Verifications
         </h1>
         <p className="mt-1 text-xs text-ink-secondary">
-          Review customer payment proofs and UTR references before confirming
-          orders for fulfilment.
+          Review customer payment proof screenshots before confirming orders for
+          fulfilment.
         </p>
       </div>
 

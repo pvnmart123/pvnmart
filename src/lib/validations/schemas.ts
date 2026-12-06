@@ -35,13 +35,6 @@ export const checkoutSchema = z
   })
   .superRefine((data, ctx) => {
     if (data.paymentMethod === "upi") {
-      if (!data.utrReference || data.utrReference.trim().length < 6) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["utrReference"],
-          message: "Enter a valid UPI Transaction Reference / UTR (at least 6 characters).",
-        });
-      }
       if (!data.screenshotPath || data.screenshotPath.trim().length === 0) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
@@ -128,6 +121,7 @@ export const productSchema = z
           isPrimary: z.boolean().default(false),
         })
       )
+      .max(4, "Maximum 4 images allowed per product.")
       .default([]),
   })
   .superRefine((data, ctx) => {
@@ -182,5 +176,42 @@ export const storeSettingsSchema = z.object({
   policiesReturns: z.string().trim().min(10),
   policiesPrivacy: z.string().trim().min(10),
   policiesTerms: z.string().trim().min(10),
+});
+
+export const supportQuerySchema = z
+  .object({
+    name: z.string().trim().min(2, "Please enter your name").max(120),
+    email: z
+      .string()
+      .trim()
+      .email("Enter a valid email address")
+      .optional()
+      .or(z.literal("")),
+    phone: z
+      .string()
+      .trim()
+      .regex(/^[0-9+\-\s()]{8,20}$/, "Enter a valid phone number")
+      .optional()
+      .or(z.literal("")),
+    subject: z.string().trim().min(2, "Select or enter a topic").max(120),
+    message: z
+      .string()
+      .trim()
+      .min(5, "Please describe your question (at least 5 characters)")
+      .max(1500),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.email?.trim() && !data.phone?.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["email"],
+        message: "Provide an email address or phone number so we can reply.",
+      });
+    }
+  });
+
+export const adminSupportUpdateSchema = z.object({
+  status: z.enum(["open", "in_progress", "resolved"]),
+  adminNote: z.string().trim().max(1000).nullable().optional(),
 });
 

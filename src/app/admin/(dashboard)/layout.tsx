@@ -3,7 +3,10 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ShieldAlert } from "lucide-react";
 import { getAdminRecordForUser, getCurrentUser } from "@/lib/auth/guards";
-import { getPendingUpiVerifications } from "@/lib/data/admin";
+import {
+  getOpenSupportQueryCount,
+  getPendingUpiVerifications,
+} from "@/lib/data/admin";
 import { getStoreSettings } from "@/lib/data/store";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -52,9 +55,10 @@ async function ProtectedAdminContainer({
     );
   }
 
-  const [settings, pendingVerifications] = await Promise.all([
+  const [settings, pendingVerifications, openSupportCount] = await Promise.all([
     getStoreSettings(),
     getPendingUpiVerifications(),
+    getOpenSupportQueryCount(),
   ]);
 
   return (
@@ -64,6 +68,7 @@ async function ProtectedAdminContainer({
       admin={admin}
       adminEmail={user.email ?? ""}
       pendingVerificationCount={pendingVerifications.length}
+      openSupportCount={openSupportCount}
     >
       {children}
     </AdminShell>

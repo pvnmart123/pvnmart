@@ -53,25 +53,29 @@ export function UpiQrDisplay({
   return (
     <div className="rounded-md border border-hairline bg-canvas p-5 space-y-5">
       <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
-        <div className="h-44 w-44 shrink-0 rounded-sm border border-hairline bg-surface p-2 flex items-center justify-center">
-          {upiQrUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
+        {upiQrUrl ? (
+          <div className="w-52 sm:w-56 max-w-full shrink-0 rounded-md border border-hairline bg-surface overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={upiQrUrl}
               alt={`UPI QR code for ${payeeName}`}
-              className="h-full w-full object-contain"
+              className="h-auto w-full max-h-80 object-contain"
             />
-          ) : generatedQrDataUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={generatedQrDataUrl}
-              alt={`UPI payment QR for ${upiId}`}
-              className="h-full w-full object-contain"
-            />
-          ) : (
-            <span className="text-xs text-ink-muted">Generating QR...</span>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className="h-44 w-44 shrink-0 rounded-sm border border-hairline bg-surface p-2 flex items-center justify-center">
+            {generatedQrDataUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={generatedQrDataUrl}
+                alt={`UPI payment QR for ${upiId}`}
+                className="h-full w-full object-contain"
+              />
+            ) : (
+              <span className="text-xs text-ink-muted">Generating QR...</span>
+            )}
+          </div>
+        )}
 
         <div className="flex-1 space-y-3 text-center sm:text-left">
           <div>
@@ -121,12 +125,10 @@ export function UpiQrDisplay({
                 to <strong className="font-mono text-ink">{upiId}</strong>.
               </li>
               <li>
-                Take a screenshot of the completed payment screen showing the{" "}
-                <strong>12-digit UTR / Transaction Reference ID</strong>.
+                Take a screenshot of the completed payment screen.
               </li>
               <li>
-                Upload the screenshot and enter the UTR below to submit your
-                order.
+                Upload the payment screenshot below to submit your order.
               </li>
             </ol>
           </div>

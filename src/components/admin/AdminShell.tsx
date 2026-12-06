@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquareText,
   Package,
   Settings,
   ShoppingBag,
@@ -82,6 +83,7 @@ interface AdminShellProps {
   admin: AdminUser;
   adminEmail: string;
   pendingVerificationCount: number;
+  openSupportCount: number;
   children: React.ReactNode;
 }
 
@@ -91,6 +93,7 @@ export function AdminShell({
   admin,
   adminEmail,
   pendingVerificationCount,
+  openSupportCount,
   children,
 }: AdminShellProps) {
   const pathname = usePathname();
@@ -104,6 +107,12 @@ export function AdminShell({
       label: "UPI Verifications",
       icon: BadgeCheck,
       badge: pendingVerificationCount,
+    },
+    {
+      href: "/admin/support",
+      label: "Help Queries",
+      icon: MessageSquareText,
+      badge: openSupportCount,
     },
     { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
     { href: "/admin/products", label: "Products", icon: Package },

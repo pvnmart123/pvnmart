@@ -185,14 +185,16 @@ export function VerificationQueue({
                     )}
                   </div>
 
-                  <div className="space-y-1">
-                    <p className="uppercase tracking-wider text-ink-muted text-[10px]">
-                      Submitted UTR / Reference
-                    </p>
-                    <p className="font-mono text-sm font-semibold text-ink bg-canvas border border-hairline rounded-sm px-2.5 py-1.5 inline-block">
-                      {utr || "Not provided"}
-                    </p>
-                  </div>
+                  {utr && (
+                    <div className="space-y-1">
+                      <p className="uppercase tracking-wider text-ink-muted text-[10px]">
+                        Submitted UTR / Reference
+                      </p>
+                      <p className="font-mono text-sm font-semibold text-ink bg-canvas border border-hairline rounded-sm px-2.5 py-1.5 inline-block">
+                        {utr}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 <div className="text-xs text-ink-secondary">
@@ -316,8 +318,10 @@ export function VerificationQueue({
           modalState
             ? `Order ${modalState.order.order_number} · ${formatINR(
                 Number(modalState.order.total_amount)
-              )} · UTR: ${
-                modalState.order.payment_submission?.utr_reference ?? "N/A"
+              )}${
+                modalState.order.payment_submission?.utr_reference
+                  ? ` · UTR: ${modalState.order.payment_submission.utr_reference}`
+                  : ""
               }`
             : undefined
         }
@@ -355,7 +359,7 @@ export function VerificationQueue({
                 placeholder={
                   modalState.mode === "verify"
                     ? "e.g. Matched in merchant UPI settlement"
-                    : "e.g. UTR not found in bank statement / Amount mismatch"
+                    : "e.g. Payment screenshot unclear / Amount mismatch"
                 }
                 className="w-full rounded-md border border-hairline bg-canvas p-3 text-sm focus:border-accent focus:outline-none"
               />

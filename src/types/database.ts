@@ -217,3 +217,19 @@ export interface CartItem {
   maxStock: number;
 }
 
+export type SupportQueryStatus = "open" | "in_progress" | "resolved";
+
+export interface SupportQuery {
+  id: string;
+  user_id: string | null;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  subject: string;
+  message: string;
+  status: SupportQueryStatus;
+  admin_note: string | null;
+  created_at: string;
+  updated_at: string;
+}
+

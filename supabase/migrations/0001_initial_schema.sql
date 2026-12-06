@@ -500,9 +500,6 @@ begin
   end if;
 
   if p_payment_method = 'upi' then
-    if p_utr_reference is null or length(trim(p_utr_reference)) < 6 then
-      raise exception 'MISSING_UTR: Valid UPI transaction reference/UTR is required.';
-    end if;
     if p_screenshot_path is null or length(trim(p_screenshot_path)) = 0 then
       raise exception 'MISSING_PROOF: Payment screenshot is required for manual UPI orders.';
     end if;
@@ -662,7 +659,7 @@ begin
     v_order_id,
     p_user_id,
     p_payment_method,
-    case when p_payment_method = 'upi' then trim(p_utr_reference) else null end,
+    case when p_payment_method = 'upi' then nullif(trim(coalesce(p_utr_reference, '')), '') else null end,
     case when p_payment_method = 'upi' then trim(p_screenshot_path) else null end,
     v_total,
     v_payment_status
@@ -1089,4 +1086,70 @@ create policy "Only admins read payment proofs"
     bucket_id = 'payment-proofs'
     and public.is_admin(auth.uid())
   );
+
+-- ============================================================================
+-- 13. Explicit Role Privileges (Required when schema default grants are restricted)
+-- ============================================================================
+grant usage on schema public to anon, authenticated, service_role;
+
+grant all privileges on all tables in schema public to service_role;
+grant all privileges on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+
+grant select on public.categories, public.products, public.product_images, public.store_settings to anon;
+grant select, insert, update, delete on public.categories, public.products, public.product_images to authenticated;
+grant select, update on public.store_settings to authenticated;
+grant select on public.admin_users to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.addresses to authenticated;
+grant select on public.orders, public.order_items, public.payment_submissions, public.order_status_history to authenticated;
+grant insert on public.newsletter_subscribers to anon, authenticated;
+grant select on public.newsletter_subscribers to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
+grant execute on function public.is_admin(uuid) to anon, authenticated;
+grant execute on function public.create_order_atomic(
+  uuid, text, text, text, text, text, text, text, text, text, text, text, jsonb, text, text
+) to authenticated;
+grant execute on function public.admin_verify_payment(uuid, uuid, text) to authenticated;
+grant execute on function public.admin_reject_payment(uuid, uuid, text) to authenticated;
+grant execute on function public.admin_update_order_status(uuid, uuid, text, boolean, text) to authenticated;
+
+-- ============================================================================
+-- 14. Customer Help & Support Queries
+-- ============================================================================
+create table if not exists public.support_queries (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
+  name text not null,
+  email text,
+  phone text,
+  subject text not null default 'General Query',
+  message text not null,
+  status text not null default 'open' check (status in ('open', 'in_progress', 'resolved')),
+  admin_note text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create trigger trg_support_queries_updated_at
+  before update on public.support_queries
+  for each row execute function public.set_updated_at();
+
+create index if not exists idx_support_queries_status_created
+  on public.support_queries(status, created_at desc);
+
+alter table public.support_queries enable row level security;
+
+create policy "Anyone can submit a support query"
+  on public.support_queries for insert
+  with check (length(trim(name)) >= 2 and length(trim(message)) >= 5);
+
+create policy "Admins manage support queries"
+  on public.support_queries for all
+  using (public.is_admin(auth.uid()))
+  with check (public.is_admin(auth.uid()));
+
+grant insert on public.support_queries to anon, authenticated;
+grant select, update on public.support_queries to authenticated;
 

@@ -1,6 +1,6 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import type { Category, Order, Product } from "@/types/database";
+import type { Category, Order, Product, SupportQuery } from "@/types/database";
 
 export interface AdminDashboardStats {
   totalOrders: number;
@@ -211,5 +211,37 @@ export async function getPendingUpiVerifications(): Promise<Order[]> {
     paymentMethod: "upi",
     paymentStatus: "pending_verification",
   });
+}
+
+export async function getAdminSupportQueries(): Promise<SupportQuery[]> {
+  if (!isSupabaseConfigured()) return [];
+  try {
+    const supabase = await createServerSupabaseClient();
+    const { data, error } = await supabase
+      .from("support_queries")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error || !data) return [];
+    return data as SupportQuery[];
+  } catch {
+    return [];
+  }
+}
+
+export async function getOpenSupportQueryCount(): Promise<number> {
+  if (!isSupabaseConfigured()) return 0;
+  try {
+    const supabase = await createServerSupabaseClient();
+    const { count, error } = await supabase
+      .from("support_queries")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["open", "in_progress"]);
+
+    if (error || typeof count !== "number") return 0;
+    return count;
+  } catch {
+    return 0;
+  }
 }
 

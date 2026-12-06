@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 function AdminLoginForm() {
   const router = useRouter();
@@ -90,15 +91,20 @@ function AdminLoginForm() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-ink mb-1.5">
+            <label
+              htmlFor="admin-password"
+              className="block text-xs font-medium text-ink mb-1.5"
+            >
               Password
             </label>
-            <input
-              type="password"
+            <PasswordInput
+              id="admin-password"
               required
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="h-10 w-full rounded-md border border-hairline bg-canvas px-3 text-sm focus:border-accent focus:outline-none"
+              className="h-10 w-full rounded-md border border-hairline bg-canvas pl-3 pr-10 text-sm focus:border-accent focus:outline-none"
+              placeholder="••••••••"
             />
           </div>
 

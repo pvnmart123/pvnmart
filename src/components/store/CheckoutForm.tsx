@@ -477,23 +477,6 @@ export function CheckoutForm({
                   payableAmount={totals.total}
                 />
 
-                {/* UTR Input */}
-                <div>
-                  <label className="block text-xs font-medium text-ink mb-1.5">
-                    UPI Transaction Reference / UTR Number *
-                  </label>
-                  <input
-                    {...register("utrReference")}
-                    className="h-10 w-full rounded-md border border-hairline bg-canvas px-3 text-sm font-mono focus:border-accent focus:outline-none"
-                    placeholder="e.g. 432198765432"
-                  />
-                  {errors.utrReference && (
-                    <p className="mt-1 text-xs text-red-700">
-                      {errors.utrReference.message}
-                    </p>
-                  )}
-                </div>
-
                 {/* Payment Screenshot Upload */}
                 <div>
                   <label className="block text-xs font-medium text-ink mb-1.5">
