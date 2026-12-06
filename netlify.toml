@@ -1,0 +1,5 @@
+[build.environment]
+  # NEXT_PUBLIC_* keys are intentionally bundled into Next.js client/server output
+  # and guarded by Supabase RLS. Private keys like SUPABASE_SERVICE_ROLE_KEY stay scanned.
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_SITE_URL"
+
