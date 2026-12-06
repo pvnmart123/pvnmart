@@ -10,7 +10,9 @@ import {
   CheckCircle2,
   Lock,
   ShoppingBag,
+  Tag,
   Upload,
+  X,
 } from "lucide-react";
 import type { Address, Profile, StoreSettings } from "@/types/database";
 import { useCart } from "./CartProvider";
@@ -53,6 +55,16 @@ export function CheckoutForm({
     null
   );
   const [submitError, setSubmitError] = React.useState<string | null>(null);
+  const [couponInput, setCouponInput] = React.useState("");
+  const [couponBusy, setCouponBusy] = React.useState(false);
+  const [couponError, setCouponError] = React.useState<string | null>(null);
+  const [appliedCoupon, setAppliedCoupon] = React.useState<{
+    code: string;
+    discountPercent: number;
+    productId: string | null;
+    targetProductName: string | null;
+    message: string;
+  } | null>(null);
 
   const {
     register,
@@ -76,6 +88,7 @@ export function CheckoutForm({
       paymentMethod: "upi",
       utrReference: "",
       screenshotPath: "",
+      couponCode: "",
       items: [],
     },
   });
@@ -153,6 +166,51 @@ export function CheckoutForm({
     }
   };
 
+  const applyCoupon = async (rawCode?: string) => {
+    const code = (rawCode ?? couponInput).trim().toUpperCase();
+    if (!code) {
+      setCouponError("Enter a coupon code.");
+      return;
+    }
+    setCouponError(null);
+    setCouponBusy(true);
+    try {
+      const res = await fetch("/api/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code,
+          items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setCouponError(json.error ?? "Unable to apply coupon.");
+        return;
+      }
+      setAppliedCoupon({
+        code: json.code,
+        discountPercent: json.discountPercent,
+        productId: json.productId ?? null,
+        targetProductName: json.targetProductName ?? null,
+        message: json.message,
+      });
+      setCouponInput(json.code);
+      setValue("couponCode", json.code);
+    } catch {
+      setCouponError("Network error while checking coupon.");
+    } finally {
+      setCouponBusy(false);
+    }
+  };
+
+  const removeCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponError(null);
+    setCouponInput("");
+    setValue("couponCode", "");
+  };
+
   const onSubmit = async (values: CheckoutInput) => {
     setSubmitError(null);
     try {
@@ -200,11 +258,18 @@ export function CheckoutForm({
 
   const totals = calculateOrderTotals(
     items.map((i) => ({
+      productId: i.productId,
       price: i.price,
       salePrice: i.salePrice,
       quantity: i.quantity,
     })),
-    settings
+    settings,
+    appliedCoupon
+      ? {
+          discountPercent: appliedCoupon.discountPercent,
+          productId: appliedCoupon.productId,
+        }
+      : null
   );
 
   return (
@@ -358,6 +423,7 @@ export function CheckoutForm({
                 </label>
                 <input
                   {...register("city")}
+                  placeholder="Turakapeta / L.N. Peta"
                   className="h-10 w-full rounded-md border border-hairline bg-canvas px-3 text-sm focus:border-accent focus:outline-none"
                 />
                 {errors.city && (
@@ -373,6 +439,7 @@ export function CheckoutForm({
                 </label>
                 <input
                   {...register("state")}
+                  placeholder="Andhra Pradesh"
                   className="h-10 w-full rounded-md border border-hairline bg-canvas px-3 text-sm focus:border-accent focus:outline-none"
                 />
                 {errors.state && (
@@ -389,7 +456,7 @@ export function CheckoutForm({
                 <input
                   {...register("postalCode")}
                   className="h-10 w-full rounded-md border border-hairline bg-canvas px-3 text-sm focus:border-accent focus:outline-none"
-                  placeholder="560001"
+                  placeholder="532458"
                 />
                 {errors.postalCode && (
                   <p className="mt-1 text-xs text-red-700">
@@ -575,6 +642,71 @@ export function CheckoutForm({
               })}
             </div>
 
+            {/* Apply Coupon Box */}
+            <div className="border-t border-hairline pt-4 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="checkout-coupon-input"
+                  className="text-xs font-medium text-ink flex items-center gap-1.5"
+                >
+                  <Tag className="h-3.5 w-3.5 text-accent" />
+                  Coupon Code
+                </label>
+                {!appliedCoupon &&
+                  settings.offer_banner_enabled &&
+                  settings.offer_banner_code?.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => applyCoupon(settings.offer_banner_code)}
+                      className="text-[11px] font-medium text-accent hover:underline cursor-pointer"
+                    >
+                      Try {settings.offer_banner_code.trim().toUpperCase()}
+                    </button>
+                  )}
+              </div>
+
+              {appliedCoupon ? (
+                <div className="flex items-center justify-between gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+                  <div className="min-w-0">
+                    <p className="font-semibold font-mono">{appliedCoupon.code}</p>
+                    <p className="text-[11px] truncate">{appliedCoupon.message}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={removeCoupon}
+                    className="p-1 text-emerald-800 hover:text-red-700 cursor-pointer shrink-0"
+                    aria-label="Remove coupon"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    id="checkout-coupon-input"
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                    placeholder="Enter coupon code"
+                    className="h-10 flex-1 min-w-0 rounded-md border border-hairline bg-canvas px-3 text-xs font-mono uppercase focus:border-accent focus:outline-none"
+                  />
+                  <Button
+                    type="button"
+                    size="md"
+                    variant="outline"
+                    loading={couponBusy}
+                    onClick={() => applyCoupon()}
+                    className="shrink-0"
+                  >
+                    Apply
+                  </Button>
+                </div>
+              )}
+
+              {couponError && (
+                <p className="text-xs text-red-700">{couponError}</p>
+              )}
+            </div>
+
             <div className="space-y-2.5 border-t border-hairline pt-4 text-sm">
               <div className="flex justify-between text-ink-secondary">
                 <span>Subtotal</span>
@@ -582,6 +714,16 @@ export function CheckoutForm({
                   {formatINR(totals.subtotal)}
                 </span>
               </div>
+              {totals.discount > 0 && (
+                <div className="flex justify-between text-emerald-800 font-medium">
+                  <span>
+                    Coupon ({appliedCoupon?.code} · {appliedCoupon?.discountPercent}%)
+                  </span>
+                  <span className="tabular-nums">
+                    -{formatINR(totals.discount)}
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between text-ink-secondary">
                 <span>Shipping</span>
                 <span className="tabular-nums text-ink">

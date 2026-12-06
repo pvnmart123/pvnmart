@@ -1,5 +1,9 @@
 import { Suspense } from "react";
-import { getActiveCategories, getPublicProducts } from "@/lib/data/store";
+import {
+  getActiveCategories,
+  getPublicProducts,
+  getStoreSettings,
+} from "@/lib/data/store";
 import { ProductsCatalogView } from "@/components/store/ProductsCatalogView";
 import { ProductGridSkeleton } from "@/components/ui/Skeleton";
 
@@ -28,7 +32,7 @@ async function ProductsListing({
       : "newest";
   const currentPage = Math.max(1, Number(params.page) || 1);
 
-  const [categories, { products, total }] = await Promise.all([
+  const [categories, { products, total }, settings] = await Promise.all([
     getActiveCategories(),
     getPublicProducts({
       categorySlug,
@@ -37,6 +41,7 @@ async function ProductsListing({
       page: currentPage,
       limit: PAGE_SIZE,
     }),
+    getStoreSettings(),
   ]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -45,6 +50,7 @@ async function ProductsListing({
     <ProductsCatalogView
       categories={categories}
       products={products}
+      settings={settings}
       total={total}
       categorySlug={categorySlug}
       search={search}

@@ -31,7 +31,10 @@ export async function getStoreSettings(): Promise<StoreSettings> {
     if (error || !data) {
       return DEFAULT_STORE_SETTINGS;
     }
-    return data as StoreSettings;
+    return {
+      ...DEFAULT_STORE_SETTINGS,
+      ...(data as Partial<StoreSettings>),
+    } as StoreSettings;
   } catch {
     return DEFAULT_STORE_SETTINGS;
   }
@@ -57,6 +60,8 @@ function getDemoPublicProducts(options: ProductQueryOptions = {}): {
     list = list.filter(
       (p) =>
         p.name.toLowerCase().includes(q) ||
+        (p.telugu_name?.toLowerCase().includes(q) ?? false) ||
+        (p.search_keywords?.toLowerCase().includes(q) ?? false) ||
         p.short_description.toLowerCase().includes(q) ||
         p.description.toLowerCase().includes(q) ||
         (p.category?.name.toLowerCase().includes(q) ?? false)
@@ -142,49 +147,66 @@ export async function getPublicProducts(options: ProductQueryOptions = {}): Prom
     categoryId = cat.id;
   }
 
-  let query = supabase
-    .from("products")
-    .select(
-      `
+  const buildBaseQuery = () => {
+    let q = supabase
+      .from("products")
+      .select(
+        `
       *,
       category:categories(*),
       images:product_images(*)
     `,
-      { count: "exact" }
-    )
-    .eq("is_visible", true)
-    .eq("is_archived", false);
+        { count: "exact" }
+      )
+      .eq("is_visible", true)
+      .eq("is_archived", false);
 
-  if (categoryId) {
-    query = query.eq("category_id", categoryId);
-  }
-  if (options.featuredOnly) {
-    query = query.eq("is_featured", true);
-  }
-  if (options.bestsellerOnly) {
-    query = query.eq("is_bestseller", true);
-  }
-  if (options.search && options.search.trim().length > 0) {
-    const term = options.search.trim();
+    if (categoryId) {
+      q = q.eq("category_id", categoryId);
+    }
+    if (options.featuredOnly) {
+      q = q.eq("is_featured", true);
+    }
+    if (options.bestsellerOnly) {
+      q = q.eq("is_bestseller", true);
+    }
+    return q;
+  };
+
+  const applySortAndRange = (q: ReturnType<typeof buildBaseQuery>) => {
+    let sorted = q;
+    switch (options.sort) {
+      case "price_asc":
+        sorted = sorted.order("price", { ascending: true });
+        break;
+      case "price_desc":
+        sorted = sorted.order("price", { ascending: false });
+        break;
+      case "newest":
+      default:
+        sorted = sorted.order("created_at", { ascending: false });
+        break;
+    }
+    return sorted.range(from, to);
+  };
+
+  let query = buildBaseQuery();
+  const searchTerm = options.search?.trim() || "";
+  if (searchTerm.length > 0) {
     query = query.or(
-      `name.ilike.%${term}%,short_description.ilike.%${term}%,description.ilike.%${term}%`
+      `name.ilike.%${searchTerm}%,short_description.ilike.%${searchTerm}%,description.ilike.%${searchTerm}%,telugu_name.ilike.%${searchTerm}%,search_keywords.ilike.%${searchTerm}%`
     );
   }
 
-  switch (options.sort) {
-    case "price_asc":
-      query = query.order("price", { ascending: true });
-      break;
-    case "price_desc":
-      query = query.order("price", { ascending: false });
-      break;
-    case "newest":
-    default:
-      query = query.order("created_at", { ascending: false });
-      break;
-  }
+  let { data, error, count } = await applySortAndRange(query);
 
-  const { data, error, count } = await query.range(from, to);
+  // Fallback gracefully if migration 0005_telugu_and_local.sql has not been executed yet
+  if (error && searchTerm.length > 0 && error.code === "42703") {
+    const fallbackQuery = buildBaseQuery().or(
+      `name.ilike.%${searchTerm}%,short_description.ilike.%${searchTerm}%,description.ilike.%${searchTerm}%`
+    );
+    ({ data, error, count } = await applySortAndRange(fallbackQuery));
+  }
 
   if (error || !data) {
     return { products: [], total: 0 };

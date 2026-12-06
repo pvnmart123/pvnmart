@@ -30,11 +30,11 @@ export function StoreFooter({ settings, categories }: StoreFooterProps) {
           <div className="relative z-10 w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-12 sm:py-14 grid gap-6 md:gap-8 md:grid-cols-12 md:items-center">
             <div className="md:col-span-5 space-y-2.5">
               <h3 className="font-editorial text-3xl sm:text-4xl text-[#202720] leading-tight">
-                Fresh ideas, recipes &amp; exclusive offers
+                Fresh ideas, recipes &amp; kotha offers
               </h3>
               <p className="text-sm text-[#3E453D] leading-relaxed">
-                Subscribe to our newsletter and never miss out on new arrivals,
-                fresh harvests, and seasonal grocery deals.
+                Subscribe to our newsletter — Kotha stock, fresh harvests &amp;
+                special festival offers gurinchi munduga telusukondi.
               </p>
             </div>
 

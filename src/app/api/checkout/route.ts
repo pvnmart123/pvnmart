@@ -60,28 +60,47 @@ export async function POST(request: Request) {
     quantity: item.quantity,
   }));
 
-  const { data: rpcResult, error: rpcError } = await supabase.rpc(
+  const baseRpcArgs = {
+    p_user_id: user.id,
+    p_idempotency_key: data.idempotencyKey,
+    p_customer_name: data.customerName,
+    p_customer_phone: data.customerPhone,
+    p_customer_email: data.customerEmail || user.email || "",
+    p_address_line1: data.addressLine1,
+    p_address_line2: data.addressLine2 || "",
+    p_city: data.city,
+    p_state: data.state,
+    p_postal_code: data.postalCode,
+    p_order_notes: data.orderNotes || "",
+    p_payment_method: data.paymentMethod,
+    p_items: rpcItems,
+    p_utr_reference:
+      data.paymentMethod === "upi" ? data.utrReference || null : null,
+    p_screenshot_path:
+      data.paymentMethod === "upi" ? data.screenshotPath || null : null,
+  };
+
+  const couponCode = data.couponCode?.trim().toUpperCase() || null;
+
+  let { data: rpcResult, error: rpcError } = await supabase.rpc(
     "create_order_atomic",
     {
-      p_user_id: user.id,
-      p_idempotency_key: data.idempotencyKey,
-      p_customer_name: data.customerName,
-      p_customer_phone: data.customerPhone,
-      p_customer_email: data.customerEmail || user.email || "",
-      p_address_line1: data.addressLine1,
-      p_address_line2: data.addressLine2 || "",
-      p_city: data.city,
-      p_state: data.state,
-      p_postal_code: data.postalCode,
-      p_order_notes: data.orderNotes || "",
-      p_payment_method: data.paymentMethod,
-      p_items: rpcItems,
-      p_utr_reference:
-        data.paymentMethod === "upi" ? data.utrReference || null : null,
-      p_screenshot_path:
-        data.paymentMethod === "upi" ? data.screenshotPath || null : null,
+      ...baseRpcArgs,
+      p_coupon_code: couponCode,
     }
   );
+
+  // Backwards-compatible fallback if migration 0006 has not run yet and no coupon was used
+  if (
+    rpcError &&
+    !couponCode &&
+    (rpcError.code === "PGRST202" || rpcError.message?.includes("p_coupon_code"))
+  ) {
+    ({ data: rpcResult, error: rpcError } = await supabase.rpc(
+      "create_order_atomic",
+      baseRpcArgs
+    ));
+  }
 
   if (rpcError) {
     const msg = rpcError.message || "Unable to place order.";
@@ -89,7 +108,8 @@ export async function POST(request: Request) {
       msg.includes("PRODUCT_UNAVAILABLE") ||
       msg.includes("COD_DISABLED") ||
       msg.includes("MISSING_") ||
-      msg.includes("EMPTY_CART")
+      msg.includes("EMPTY_CART") ||
+      msg.includes("COUPON_")
       ? 400
       : msg.includes("UNAUTHORIZED")
       ? 403

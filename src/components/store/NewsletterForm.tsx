@@ -37,7 +37,7 @@ export function NewsletterForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-2 max-w-lg">
-      <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
+      <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-0">
         <input
           type="email"
           required
@@ -45,12 +45,12 @@ export function NewsletterForm() {
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Enter your email address"
           aria-label="Email address for newsletter"
-          className="h-11 flex-1 rounded-md sm:rounded-r-none border border-[#E6E2D8] bg-white px-4 text-sm text-[#202720] placeholder:text-[#8E938B] focus:border-[#123D2B] focus:outline-none"
+          className="h-12 sm:h-11 w-full sm:flex-1 shrink-0 rounded-md sm:rounded-r-none border border-[#D3CDC0] sm:border-[#E6E2D8] bg-white px-4 text-sm text-[#202720] placeholder:text-[#8E938B] focus:border-[#123D2B] focus:outline-none shadow-xs"
         />
         <Button
           type="submit"
           loading={status === "loading"}
-          className="h-11 px-6 rounded-md sm:rounded-l-none bg-[#123D2B] hover:bg-[#09291D] border-[#123D2B] shrink-0"
+          className="h-12 sm:h-11 w-full sm:w-auto px-6 rounded-md sm:rounded-l-none bg-[#123D2B] hover:bg-[#09291D] border-[#123D2B] shrink-0"
         >
           Subscribe
         </Button>

@@ -27,6 +27,12 @@ export function ProductForm({
 
   const [name, setName] = React.useState(initialProduct?.name ?? "");
   const [slug, setSlug] = React.useState(initialProduct?.slug ?? "");
+  const [teluguName, setTeluguName] = React.useState(
+    initialProduct?.telugu_name ?? ""
+  );
+  const [searchKeywords, setSearchKeywords] = React.useState(
+    initialProduct?.search_keywords ?? ""
+  );
   const [slugManual, setSlugManual] = React.useState(Boolean(initialProduct));
   const [categoryId, setCategoryId] = React.useState<string>(
     initialProduct?.category_id ?? ""
@@ -179,6 +185,8 @@ export function ProductForm({
       const payload = {
         name,
         slug: slug || slugify(name),
+        teluguName: teluguName.trim(),
+        searchKeywords: searchKeywords.trim(),
         categoryId: categoryId || null,
         shortDescription,
         description,
@@ -251,6 +259,32 @@ export function ProductForm({
                 setSlug(slugify(e.target.value));
               }}
               className="h-10 w-full rounded-md border border-hairline bg-canvas px-3 text-sm font-mono focus:border-accent focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-medium text-ink mb-1.5">
+              Telugu Name (Optional)
+            </label>
+            <input
+              value={teluguName}
+              onChange={(e) => setTeluguName(e.target.value)}
+              className="h-10 w-full rounded-md border border-hairline bg-canvas px-3 text-sm"
+              placeholder="e.g. ఆవు నెయ్యి / బాస్మతి బియ్యం"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-ink mb-1.5">
+              Telugu / Tenglish Search Keywords (Optional)
+            </label>
+            <input
+              value={searchKeywords}
+              onChange={(e) => setSearchKeywords(e.target.value)}
+              className="h-10 w-full rounded-md border border-hairline bg-canvas px-3 text-sm"
+              placeholder="e.g. neyyi, avu neyyi, biyyam, rice"
             />
           </div>
         </div>

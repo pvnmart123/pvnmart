@@ -101,15 +101,30 @@ export interface OrderPricingLine {
 
 export interface CalculatedOrderTotals {
   subtotal: number;
+  discount: number;
   shipping: number;
   total: number;
 }
 
+export interface CouponApplicationInput {
+  discountPercent: number;
+  productId?: string | null;
+}
+
 export function calculateOrderTotals(
-  lines: Array<{ price: number; salePrice: number | null; quantity: number }>,
-  settings: Pick<StoreSettings, "shipping_charge" | "free_shipping_threshold">
+  lines: Array<{
+    productId?: string;
+    price: number;
+    salePrice: number | null;
+    quantity: number;
+  }>,
+  settings: Pick<StoreSettings, "shipping_charge" | "free_shipping_threshold">,
+  coupon?: CouponApplicationInput | null
 ): CalculatedOrderTotals {
-  const subtotal = lines.reduce((sum, line) => {
+  let subtotal = 0;
+  let eligibleSubtotal = 0;
+
+  for (const line of lines) {
     if (!Number.isInteger(line.quantity) || line.quantity <= 0) {
       throw new Error("Item quantity must be a positive integer.");
     }
@@ -117,19 +132,36 @@ export function calculateOrderTotals(
     if (unitPrice < 0) {
       throw new Error("Unit price cannot be negative.");
     }
-    return sum + unitPrice * line.quantity;
-  }, 0);
+    const lineTotal = unitPrice * line.quantity;
+    subtotal += lineTotal;
+
+    if (coupon) {
+      if (!coupon.productId || coupon.productId === line.productId) {
+        eligibleSubtotal += lineTotal;
+      }
+    }
+  }
 
   const roundedSubtotal = Math.round(subtotal * 100) / 100;
+  let discount = 0;
+  if (coupon && coupon.discountPercent > 0 && eligibleSubtotal > 0) {
+    discount =
+      Math.round(
+        Math.min(roundedSubtotal, (eligibleSubtotal * coupon.discountPercent) / 100) *
+          100
+      ) / 100;
+  }
+
   const qualifiesForFreeShipping =
     settings.free_shipping_threshold > 0 &&
     roundedSubtotal >= settings.free_shipping_threshold;
 
   const shipping = qualifiesForFreeShipping ? 0 : Number(settings.shipping_charge);
-  const total = Math.round((roundedSubtotal + shipping) * 100) / 100;
+  const total = Math.round((Math.max(0, roundedSubtotal - discount) + shipping) * 100) / 100;
 
   return {
     subtotal: roundedSubtotal,
+    discount,
     shipping,
     total,
   };

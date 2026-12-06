@@ -16,6 +16,7 @@ import {
 import type { Category, Product, StoreSettings } from "@/types/database";
 import { formatINR } from "@/lib/format";
 import { ProductCard } from "@/components/store/ProductCard";
+import { OfferBannerStrip } from "@/components/store/OfferBannerStrip";
 import {
   HeroParallax,
   Reveal,
@@ -36,6 +37,7 @@ interface HeroSlide {
   eyebrow: string;
   title: string;
   subtitle: string;
+  teluguLine: string;
   ctaText: string;
   ctaHref: string;
   secondaryText: string;
@@ -61,11 +63,13 @@ export function HomeShowcase({
       {
         id: "fresh-produce",
         image: heroImage,
-        eyebrow: "Natural. Fresh. Wholesome.",
+        eyebrow: "Natural. Fresh. Wholesome. · తాజా సరుకులు",
         title: settings.hero_title || "Good groceries.\nBetter living.",
         subtitle:
           settings.hero_subtitle ||
           "Handpicked everyday essentials & gourmet foods, delivered fresh to your doorstep.",
+        teluguLine:
+          "మీ ఇంటి రోజువారీ అవసరాలు — Intiki fresh ga, nammakam tho!",
         ctaText: settings.hero_cta_text || "Shop Fresh Groceries",
         ctaHref: settings.hero_cta_href || "/products",
         secondaryText: "Browse Categories",
@@ -74,10 +78,12 @@ export function HomeShowcase({
       {
         id: "oils-ghee",
         image: "/images/hero-oils.jpg",
-        eyebrow: "Wood-Pressed. Unrefined.",
+        eyebrow: "Wood-Pressed. Unrefined. · గానుగ నూనెలు",
         title: "Pure oils.\nGolden harvests.",
         subtitle:
           "Traditional wooden-ghani oils, slow-churned Gir cow bilona ghee, and single-origin aromatic spices.",
+        teluguLine:
+          "గానుగ నూనెలు & స్వచ్ఛమైన ఆవు నెయ్యి — Asalu village purity mee vantilloki!",
         ctaText: "Shop Oils & Ghee",
         ctaHref: "/products?category=oils-ghee",
         secondaryText: "Explore Spices",
@@ -86,10 +92,12 @@ export function HomeShowcase({
       {
         id: "grains-staples",
         image: "/images/hero-staples.jpg",
-        eyebrow: "Heritage Pantry. Daily Warmth.",
+        eyebrow: "Heritage Pantry. Daily Warmth. · నాణ్యమైన దినుసులు",
         title: "Aged grains.\nCrafted staples.",
         subtitle:
           "Two-year aged Dehraduni basmati, unpolished dals, wild forest honey, and freshly baked sourdough.",
+        teluguLine:
+          "పాత బియ్యం, పప్పులు & అడవి తేనె — Intlo andaru istapade rojuvari ruchi!",
         ctaText: "Shop Grains & Pulses",
         ctaHref: "/products?category=grains-pulses",
         secondaryText: "Dairy & Bakery",
@@ -194,6 +202,10 @@ export function HomeShowcase({
                   {currentSlide.subtitle}
                 </p>
 
+                <p className="max-w-xl text-[13.5px] sm:text-[15px] font-semibold text-[#123D2B] leading-snug font-[family-name:var(--font-telugu),var(--font-sans)] drop-shadow-[0_1px_10px_rgba(239,236,228,0.95)] lg:drop-shadow-none">
+                  {currentSlide.teluguLine}
+                </p>
+
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <Link
                     href={currentSlide.ctaHref}
@@ -218,25 +230,25 @@ export function HomeShowcase({
               <div className="flex items-center gap-2 rounded-sm bg-[#EFECE4]/78 lg:bg-transparent px-2.5 py-1.5 lg:p-0 text-xs sm:text-[13px] text-[#202720] lg:text-[#515850]">
                 <Sprout className="h-4 w-4 text-[#123D2B] shrink-0" />
                 <span className="leading-tight font-medium">
-                  Farm Fresh Produce
+                  Panta Nunchi Fresh
                 </span>
               </div>
               <div className="flex items-center gap-2 rounded-sm bg-[#EFECE4]/78 lg:bg-transparent px-2.5 py-1.5 lg:p-0 text-xs sm:text-[13px] text-[#202720] lg:text-[#515850]">
                 <ShieldCheck className="h-4 w-4 text-[#123D2B] shrink-0" />
                 <span className="leading-tight font-medium">
-                  100% Natural &amp; Trusted
+                  100% Swachhamaina
                 </span>
               </div>
               <div className="flex items-center gap-2 rounded-sm bg-[#EFECE4]/78 lg:bg-transparent px-2.5 py-1.5 lg:p-0 text-xs sm:text-[13px] text-[#202720] lg:text-[#515850]">
                 <Truck className="h-4 w-4 text-[#123D2B] shrink-0" />
                 <span className="leading-tight font-medium">
-                  Fast &amp; Reliable Delivery
+                  Fast Intiki Delivery
                 </span>
               </div>
               <div className="flex items-center gap-2 rounded-sm bg-[#EFECE4]/78 lg:bg-transparent px-2.5 py-1.5 lg:p-0 text-xs sm:text-[13px] text-[#202720] lg:text-[#515850]">
                 <PackageCheck className="h-4 w-4 text-[#123D2B] shrink-0" />
                 <span className="leading-tight font-medium">
-                  Secure Payments
+                  PhonePe / UPI &amp; COD
                 </span>
               </div>
             </div>
@@ -365,6 +377,9 @@ export function HomeShowcase({
         </section>
       )}
 
+      {/* 2b. Dedicated New-User / Offers Discount Banner */}
+      <OfferBannerStrip settings={settings} variant="featured" />
+
       {/* 3. BEST SELLERS — Customer Favorites Carousel */}
       {favorites.length > 0 && (
         <section className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 pt-12 sm:pt-14 pb-10">
@@ -372,7 +387,7 @@ export function HomeShowcase({
             <div className="flex items-end justify-between gap-2 sm:gap-4 mb-6 sm:mb-7">
               <div>
                 <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-[#777D75]">
-                  Best Sellers
+                  Best Sellers &middot; Andaru Istapadevi
                 </p>
                 <h2 className="mt-1 font-editorial text-[28px] sm:text-4xl text-[#202720] leading-tight">
                   Customer Favorites
@@ -435,7 +450,7 @@ export function HomeShowcase({
                   Essentials
                 </h3>
                 <p className="text-[13px] sm:text-sm text-white/85 leading-relaxed line-clamp-2">
-                  Stay fresh &amp; healthy this season
+                  Stay fresh &amp; healthy — Eenda kalam special fresh items
                 </p>
                 <Link
                   href="/products?category=fresh-produce"
@@ -469,7 +484,7 @@ export function HomeShowcase({
                   <span className="whitespace-nowrap">Pure Goodness</span>
                 </h3>
                 <p className="text-[13px] sm:text-sm text-[#515850] leading-relaxed line-clamp-2">
-                  Cold-pressed oils for a healthy you
+                  Cold-pressed oils — Aarogyam kosam swachhamaina nune
                 </p>
                 <Link
                   href="/products?category=oils-ghee"
@@ -503,7 +518,7 @@ export function HomeShowcase({
                   Can Trust
                 </h3>
                 <p className="text-[13px] sm:text-sm text-[#515850] leading-relaxed line-clamp-2">
-                  Aged to perfection for better taste &amp; health
+                  Aged basmati &amp; grains — Ruchi mariyu shakti rendu
                 </p>
                 <Link
                   href="/products?category=grains-pulses"
@@ -531,7 +546,7 @@ export function HomeShowcase({
           <div className="flex items-end justify-between gap-4 mb-7">
             <div>
               <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-[#777D75]">
-                Fresh Restocks
+                Fresh Restocks &middot; Kotha Stock
               </p>
               <h2 className="mt-1 font-editorial text-[28px] sm:text-4xl text-[#202720]">
                 Latest Products
@@ -583,7 +598,7 @@ export function HomeShowcase({
                     Farm Fresh Quality
                   </h3>
                   <p className="text-xs sm:text-[13px] text-[#6B726A] leading-snug mt-0.5">
-                    Carefully sourced from trusted farmers
+                    Direct farmers nunchi fresh ga tisukochina items
                   </p>
                 </div>
               </div>
@@ -597,7 +612,7 @@ export function HomeShowcase({
                     100% Genuine
                   </h3>
                   <p className="text-xs sm:text-[13px] text-[#6B726A] leading-snug mt-0.5">
-                    Honest ingredients &amp; transparent pricing
+                    Asalu quality &amp; clear, honest pricing
                   </p>
                 </div>
               </div>
@@ -608,10 +623,10 @@ export function HomeShowcase({
                 </div>
                 <div>
                   <h3 className="text-[13px] sm:text-sm font-semibold text-[#202720]">
-                    Pan-India Delivery
+                    Local &amp; Srikakulam Delivery
                   </h3>
                   <p className="text-xs sm:text-[13px] text-[#6B726A] leading-snug mt-0.5">
-                    Fast &amp; reliable doorstep dispatch
+                    Turakapeta, L.N. Peta (532458) &amp; Srikakulam dispatch
                   </p>
                 </div>
               </div>
@@ -626,7 +641,7 @@ export function HomeShowcase({
                   </h3>
                   <p className="text-xs sm:text-[13px] text-[#6B726A] leading-snug mt-0.5">
                     {settings.cod_enabled
-                      ? "Verified UPI & Cash on Delivery"
+                      ? "PhonePe / UPI & Cash on Delivery (COD) available"
                       : "Verified manual UPI checkout"}
                   </p>
                 </div>
@@ -641,7 +656,7 @@ export function HomeShowcase({
                     Easy Returns
                   </h3>
                   <p className="text-xs sm:text-[13px] text-[#6B726A] leading-snug mt-0.5">
-                    Transparent 7-day support &amp; returns
+                    Problem unte 7-day support &amp; easy replacement
                   </p>
                 </div>
               </div>

@@ -23,25 +23,38 @@ export async function PATCH(
     const v = parsed.data;
     const supabase = await createServerSupabaseClient();
 
-    const { error } = await supabase
+    const baseUpdate = {
+      name: v.name,
+      slug: v.slug,
+      category_id: v.categoryId || null,
+      short_description: v.shortDescription,
+      description: v.description,
+      price: v.price,
+      sale_price: v.salePrice,
+      sku: v.sku || null,
+      stock: v.stock,
+      low_stock_threshold: v.lowStockThreshold,
+      is_visible: v.isVisible,
+      is_featured: v.isFeatured,
+      is_bestseller: v.isBestseller,
+      is_archived: v.isArchived,
+    };
+
+    let { error } = await supabase
       .from("products")
       .update({
-        name: v.name,
-        slug: v.slug,
-        category_id: v.categoryId || null,
-        short_description: v.shortDescription,
-        description: v.description,
-        price: v.price,
-        sale_price: v.salePrice,
-        sku: v.sku || null,
-        stock: v.stock,
-        low_stock_threshold: v.lowStockThreshold,
-        is_visible: v.isVisible,
-        is_featured: v.isFeatured,
-        is_bestseller: v.isBestseller,
-        is_archived: v.isArchived,
+        ...baseUpdate,
+        telugu_name: v.teluguName || "",
+        search_keywords: v.searchKeywords || "",
       })
       .eq("id", id);
+
+    if (error && error.code === "42703") {
+      ({ error } = await supabase
+        .from("products")
+        .update(baseUpdate)
+        .eq("id", id));
+    }
 
     if (error) {
       return NextResponse.json(

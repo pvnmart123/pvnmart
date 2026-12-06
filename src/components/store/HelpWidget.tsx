@@ -91,7 +91,7 @@ export function HelpWidget({ defaultEmail }: { defaultEmail?: string | null }) {
                   PVN Mart Help
                 </p>
                 <p className="text-xs text-white/80 mt-0.5">
-                  Send us your question and our store team will assist you.
+                  Edaina doubt unda? Ask in English, తెలుగు, or Tenglish.
                 </p>
               </div>
               <button
@@ -225,7 +225,7 @@ export function HelpWidget({ defaultEmail }: { defaultEmail?: string | null }) {
                     rows={3}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Ask about a product, order delivery, or UPI payment..."
+                    placeholder="e.g. Naa order eppudu vastundi? / 532458 delivery unda?"
                     className="w-full rounded-md border border-[#E8E4DA] bg-[#F8F6F0] p-2.5 text-xs sm:text-sm text-[#202720] focus:border-[#123D2B] focus:bg-white focus:outline-none"
                   />
                 </div>

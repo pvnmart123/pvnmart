@@ -39,7 +39,7 @@ export function ProductGallery({
 
   if (!current) {
     return (
-      <div className="aspect-[4/5] w-full rounded-sm border border-hairline bg-subtle flex items-center justify-center text-sm text-ink-muted">
+      <div className="aspect-[4/3] lg:h-[min(56vh,460px)] w-full rounded-md border border-hairline bg-subtle flex items-center justify-center text-sm text-ink-muted">
         No product photography available
       </div>
     );
@@ -47,11 +47,11 @@ export function ProductGallery({
 
   return (
     <div
-      className="space-y-3"
+      className="space-y-2.5"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      <div className="aspect-[4/5] w-full overflow-hidden rounded-sm border border-hairline bg-subtle group relative">
+      <div className="aspect-[4/3] lg:aspect-auto lg:h-[min(56vh,460px)] w-full overflow-hidden rounded-md border border-hairline bg-subtle group relative">
         <AnimatePresence mode="sync" initial={false}>
           <motion.img
             key={current.id || current.image_url}
@@ -74,13 +74,13 @@ export function ProductGallery({
       </div>
 
       {galleryImages.length > 1 && (
-        <div className="grid grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
           {galleryImages.map((img, idx) => (
             <button
               key={img.id || `${img.image_url}-${idx}`}
               type="button"
               onClick={() => setActiveIndex(idx)}
-              className={`aspect-square overflow-hidden rounded-sm border transition-all cursor-pointer ${
+              className={`h-16 sm:h-20 lg:h-[min(10vh,76px)] overflow-hidden rounded-md border transition-all cursor-pointer ${
                 idx === safeIndex
                   ? "border-accent ring-1 ring-accent"
                   : "border-hairline opacity-75 hover:opacity-100"

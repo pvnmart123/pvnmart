@@ -19,26 +19,40 @@ export async function POST(request: Request) {
     const v = parsed.data;
     const supabase = await createServerSupabaseClient();
 
-    const { data: product, error } = await supabase
+    const baseRow = {
+      name: v.name,
+      slug: v.slug,
+      category_id: v.categoryId || null,
+      short_description: v.shortDescription,
+      description: v.description,
+      price: v.price,
+      sale_price: v.salePrice,
+      sku: v.sku || null,
+      stock: v.stock,
+      low_stock_threshold: v.lowStockThreshold,
+      is_visible: v.isVisible,
+      is_featured: v.isFeatured,
+      is_bestseller: v.isBestseller,
+      is_archived: v.isArchived,
+    };
+
+    let { data: product, error } = await supabase
       .from("products")
       .insert({
-        name: v.name,
-        slug: v.slug,
-        category_id: v.categoryId || null,
-        short_description: v.shortDescription,
-        description: v.description,
-        price: v.price,
-        sale_price: v.salePrice,
-        sku: v.sku || null,
-        stock: v.stock,
-        low_stock_threshold: v.lowStockThreshold,
-        is_visible: v.isVisible,
-        is_featured: v.isFeatured,
-        is_bestseller: v.isBestseller,
-        is_archived: v.isArchived,
+        ...baseRow,
+        telugu_name: v.teluguName || "",
+        search_keywords: v.searchKeywords || "",
       })
       .select("*")
       .single();
+
+    if (error && error.code === "42703") {
+      ({ data: product, error } = await supabase
+        .from("products")
+        .insert(baseRow)
+        .select("*")
+        .single());
+    }
 
     if (error || !product) {
       return NextResponse.json(

@@ -44,7 +44,7 @@ insert into public.store_settings (
   '/products',
   'support@pvnmart.example',
   '+91 98200 11223',
-  '14 Indiranagar 100 Feet Road, Bengaluru, Karnataka 560038',
+  'Turakapeta, L.N. Peta Mandal, Srikakulam District, Andhra Pradesh 532458',
   'pvnmart@okaxis',
   'PVN Mart',
   '/payment-QR.jpeg',

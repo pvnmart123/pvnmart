@@ -63,6 +63,8 @@ export interface Product {
   category_id: string | null;
   name: string;
   slug: string;
+  telugu_name?: string | null;
+  search_keywords?: string | null;
   short_description: string;
   description: string;
   price: number;
@@ -125,6 +127,13 @@ export interface StoreSettings {
   allowed_proof_formats: string[];
   max_proof_size_mb: number;
   newsletter_enabled: boolean;
+  offer_banner_enabled?: boolean;
+  offer_banner_badge?: string;
+  offer_banner_title?: string;
+  offer_banner_subtitle?: string;
+  offer_banner_code?: string;
+  offer_banner_cta_text?: string;
+  offer_banner_cta_href?: string;
   policies_shipping: string;
   policies_returns: string;
   policies_privacy: string;
@@ -194,6 +203,8 @@ export interface Order {
   payment_status: PaymentStatus;
   order_status: OrderStatus;
   subtotal_amount: number;
+  coupon_code?: string | null;
+  discount_amount?: number;
   shipping_amount: number;
   total_amount: number;
   currency: string;
@@ -215,6 +226,23 @@ export interface CartItem {
   imageUrl: string | null;
   quantity: number;
   maxStock: number;
+}
+
+export interface Coupon {
+  id: string;
+  code: string;
+  description: string;
+  discount_percent: number;
+  product_id: string | null;
+  product_name?: string | null;
+  min_order_amount: number;
+  new_users_only: boolean;
+  max_uses: number | null;
+  used_count: number;
+  expires_at: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
 export type SupportQueryStatus = "open" | "in_progress" | "resolved";

@@ -79,18 +79,18 @@ export function AddToCartPanel({ product }: { product: Product }) {
       </div>
 
       {/* Quantity & Add button */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="inline-flex h-12 items-center justify-between rounded-md border border-hairline bg-surface px-2 sm:w-36">
+      <div className="flex items-stretch gap-2.5 sm:gap-3">
+        <div className="inline-flex h-12 w-28 sm:w-36 shrink-0 items-center justify-between rounded-md border border-[#D3CDC0] bg-white px-1.5 sm:px-2">
           <button
             type="button"
             disabled={outOfStock || quantity <= 1}
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-            className="p-2 text-ink-secondary hover:text-ink disabled:opacity-40 cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded text-ink-secondary hover:bg-subtle hover:text-ink disabled:opacity-40 cursor-pointer"
             aria-label="Decrease quantity"
           >
             <Minus className="h-4 w-4" />
           </button>
-          <span className="text-sm font-medium tabular-nums select-none">
+          <span className="text-sm font-semibold tabular-nums select-none text-ink">
             {quantity}
           </span>
           <button
@@ -101,7 +101,7 @@ export function AddToCartPanel({ product }: { product: Product }) {
             onClick={() =>
               setQuantity((q) => Math.min(product.stock, q + 1))
             }
-            className="p-2 text-ink-secondary hover:text-ink disabled:opacity-40 cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded text-ink-secondary hover:bg-subtle hover:text-ink disabled:opacity-40 cursor-pointer"
             aria-label="Increase quantity"
           >
             <Plus className="h-4 w-4" />
@@ -112,14 +112,16 @@ export function AddToCartPanel({ product }: { product: Product }) {
           size="lg"
           disabled={outOfStock || remainingAddable === 0}
           onClick={handleAdd}
-          className="flex-1"
+          className="h-12 flex-1 min-w-0 whitespace-nowrap shadow-xs"
         >
-          <ShoppingBag className="h-4 w-4" />
-          {outOfStock
-            ? "Out of Stock"
-            : remainingAddable === 0
-            ? "Maximum Stock in Cart"
-            : "Add to Cart"}
+          <ShoppingBag className="h-4 w-4 shrink-0" />
+          <span>
+            {outOfStock
+              ? "Out of Stock"
+              : remainingAddable === 0
+              ? "Max in Cart"
+              : "Add to Cart"}
+          </span>
         </Button>
       </div>
 

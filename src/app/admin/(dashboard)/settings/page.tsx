@@ -1,12 +1,18 @@
 import { Suspense } from "react";
 import { getStoreSettings } from "@/lib/data/store";
+import { getAdminProducts } from "@/lib/data/admin";
 import { SettingsForm } from "@/components/admin/SettingsForm";
+import { CouponManager } from "@/components/admin/CouponManager";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 async function SettingsContent() {
-  const settings = await getStoreSettings();
+  const [settings, products] = await Promise.all([
+    getStoreSettings(),
+    getAdminProducts(),
+  ]);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
         <p className="text-xs uppercase tracking-[0.18em] text-ink-muted">
           Configuration
@@ -15,11 +21,12 @@ async function SettingsContent() {
           Business Settings
         </h1>
         <p className="mt-1 text-xs text-ink-secondary">
-          Configure store branding, UPI details, shipping rules, COD options,
-          and store policies.
+          Configure store branding, UPI details, shipping rules, offer banners,
+          discount coupons, COD options, and store policies.
         </p>
       </div>
       <SettingsForm initial={settings} />
+      <CouponManager products={products} />
     </div>
   );
 }

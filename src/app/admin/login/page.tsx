@@ -8,6 +8,7 @@ import { ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
 import { PasswordInput } from "@/components/ui/PasswordInput";
+import { AuthBackdrop } from "@/components/ui/AuthBackdrop";
 
 function AdminLoginForm() {
   const router = useRouter();
@@ -59,9 +60,8 @@ function AdminLoginForm() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md rounded-md border border-hairline bg-surface p-8 space-y-6">
-        <div className="flex items-center gap-3">
+    <div className="rounded-lg border border-hairline bg-surface p-6 sm:p-8 space-y-6 shadow-[0_8px_30px_-16px_rgba(18,61,43,0.16)]">
+      <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-md bg-accent-soft text-accent">
             <ShieldCheck className="h-5 w-5" />
           </div>
@@ -124,22 +124,27 @@ function AdminLoginForm() {
             &larr; Return to Storefront
           </Link>
         </div>
-      </div>
     </div>
   );
 }
 
 export default function AdminLoginPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center text-sm text-ink-muted">
-          Loading admin sign in...
-        </div>
-      }
+    <AuthBackdrop
+      imageSrc="/images/auth-admin.jpg"
+      subtitle="Merchant Console · Turakapeta"
+      footerNote="Authorized store administrators only · PVN Mart"
     >
-      <AdminLoginForm />
-    </Suspense>
+      <Suspense
+        fallback={
+          <div className="rounded-lg border border-hairline bg-surface p-8 text-center text-sm text-ink-muted shadow-[0_8px_30px_-16px_rgba(18,61,43,0.16)]">
+            Loading admin sign in...
+          </div>
+        }
+      >
+        <AdminLoginForm />
+      </Suspense>
+    </AuthBackdrop>
   );
 }
 

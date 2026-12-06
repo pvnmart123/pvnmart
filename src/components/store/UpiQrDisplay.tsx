@@ -125,10 +125,12 @@ export function UpiQrDisplay({
                 to <strong className="font-mono text-ink">{upiId}</strong>.
               </li>
               <li>
-                Take a screenshot of the completed payment screen.
+                Payment complete ayyaka screenshot teesukondi (Take a screenshot
+                of the completed payment screen).
               </li>
               <li>
-                Upload the payment screenshot below to submit your order.
+                Aa screenshot kindha upload chesi Submit cheyandi (Upload the
+                screenshot below to place your order).
               </li>
             </ol>
           </div>

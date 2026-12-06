@@ -43,9 +43,9 @@ export function StoreHeader({
     settings.free_shipping_threshold > 0
       ? `Free delivery above ₹${settings.free_shipping_threshold.toLocaleString(
           "en-IN"
-        )}  •  Standard shipping ${formatINR(
+        )}  •  Intiki fresh delivery from Turakapeta, L.N. Peta (532458)  •  Standard shipping ${formatINR(
           settings.shipping_charge
-        )}  •  Fresh groceries, pan-India`
+        )}`
       : settings.store_tagline;
 
   React.useEffect(() => {
@@ -184,7 +184,7 @@ export function StoreHeader({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search for products, categories..."
+              placeholder="Search rice, biyyam, neyyi, oils..."
               className="h-11 w-full bg-transparent px-4 text-[15px] text-[#202720] placeholder:text-[#777D75] focus:outline-none"
             />
             <button
@@ -254,7 +254,7 @@ export function StoreHeader({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search groceries, rice, oils..."
+              placeholder="Search groceries, biyyam, neyyi..."
               className="h-10 w-full bg-transparent px-3.5 text-sm text-[#202720] placeholder:text-[#777D75] focus:outline-none"
             />
             <button

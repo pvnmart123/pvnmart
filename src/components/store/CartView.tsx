@@ -7,6 +7,7 @@ import type { StoreSettings } from "@/types/database";
 import { useCart } from "./CartProvider";
 import { formatINR } from "@/lib/format";
 import { calculateOrderTotals } from "@/lib/orders/state-machine";
+import { OfferBannerStrip } from "@/components/store/OfferBannerStrip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 
@@ -58,6 +59,10 @@ export function CartView({ settings }: { settings: StoreSettings }) {
           Shopping Bag
         </p>
         <h1 className="mt-1.5 font-editorial text-4xl text-ink">Your Cart</h1>
+      </div>
+
+      <div className="mt-6">
+        <OfferBannerStrip settings={settings} variant="compact" />
       </div>
 
       {notice && (

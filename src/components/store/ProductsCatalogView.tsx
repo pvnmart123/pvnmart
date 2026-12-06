@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { SearchX } from "lucide-react";
-import type { Category, Product } from "@/types/database";
+import type { Category, Product, StoreSettings } from "@/types/database";
 import { ProductCard } from "@/components/store/ProductCard";
+import { OfferBannerStrip } from "@/components/store/OfferBannerStrip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Reveal } from "@/components/ui/Motion";
 
 interface ProductsCatalogViewProps {
   categories: Category[];
   products: Product[];
+  settings?: StoreSettings;
   total: number;
   categorySlug?: string;
   search?: string;
@@ -21,6 +23,7 @@ interface ProductsCatalogViewProps {
 export function ProductsCatalogView({
   categories,
   products,
+  settings,
   total,
   categorySlug,
   search,
@@ -57,7 +60,9 @@ export function ProductsCatalogView({
     : "All Products";
 
   return (
-    <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-12">
+    <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-8 sm:py-12 space-y-6">
+      {settings && <OfferBannerStrip settings={settings} variant="compact" />}
+
       {/* Header */}
       <div className="border-b border-hairline pb-8">
         <p className="text-xs uppercase tracking-[0.18em] text-ink-muted">

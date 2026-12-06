@@ -161,6 +161,11 @@ export function ProductCard({ product }: { product: Product }) {
           >
             {product.name}
           </Link>
+          {product.telugu_name ? (
+            <p className="text-xs font-medium text-[#123D2B]/85 truncate font-[family-name:var(--font-telugu),var(--font-sans)]">
+              {product.telugu_name}
+            </p>
+          ) : null}
         </div>
       </div>
 

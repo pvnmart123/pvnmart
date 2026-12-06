@@ -31,6 +31,7 @@ export const checkoutSchema = z
     paymentMethod: z.enum(["upi", "cod"]),
     utrReference: z.string().trim().max(80).optional().or(z.literal("")),
     screenshotPath: z.string().trim().max(500).optional().or(z.literal("")),
+    couponCode: z.string().trim().max(40).optional().or(z.literal("")),
     items: z.array(checkoutItemSchema).min(1, "Your cart is empty"),
   })
   .superRefine((data, ctx) => {
@@ -98,6 +99,8 @@ export const productSchema = z
   .object({
     name: z.string().trim().min(2, "Product name is required").max(180),
     slug: z.string().trim().min(2, "Slug is required").max(180),
+    teluguName: z.string().trim().max(180).optional().default(""),
+    searchKeywords: z.string().trim().max(400).optional().default(""),
     categoryId: z.string().uuid().nullable().optional(),
     shortDescription: z.string().trim().max(300).default(""),
     description: z.string().trim().max(5000).default(""),
@@ -172,6 +175,13 @@ export const storeSettingsSchema = z.object({
     .min(1, "Select at least one accepted image format"),
   maxProofSizeMb: z.coerce.number().int().min(1).max(20),
   newsletterEnabled: z.boolean(),
+  offerBannerEnabled: z.boolean().optional().default(true),
+  offerBannerBadge: z.string().trim().max(60).optional().default("New User Offer"),
+  offerBannerTitle: z.string().trim().max(200).optional().default(""),
+  offerBannerSubtitle: z.string().trim().max(400).optional().default(""),
+  offerBannerCode: z.string().trim().max(40).optional().default(""),
+  offerBannerCtaText: z.string().trim().max(60).optional().default("Shop & Apply Offer"),
+  offerBannerCtaHref: z.string().trim().max(200).optional().default("/products"),
   policiesShipping: z.string().trim().min(10),
   policiesReturns: z.string().trim().min(10),
   policiesPrivacy: z.string().trim().min(10),
@@ -213,5 +223,34 @@ export const supportQuerySchema = z
 export const adminSupportUpdateSchema = z.object({
   status: z.enum(["open", "in_progress", "resolved"]),
   adminNote: z.string().trim().max(1000).nullable().optional(),
+});
+
+export const couponSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .min(2, "Coupon code must be at least 2 characters")
+    .max(32)
+    .regex(/^[A-Z0-9_-]+$/, "Use letters, numbers, dashes, or underscores only"),
+  description: z.string().trim().max(240).optional().default(""),
+  discountPercent: z.coerce
+    .number()
+    .min(1, "Discount must be at least 1%")
+    .max(90, "Maximum discount is 90%"),
+  productId: z.string().uuid().nullable().optional(),
+  minOrderAmount: z.coerce.number().min(0).optional().default(0),
+  newUsersOnly: z.boolean().optional().default(false),
+  maxUses: z.preprocess(
+    (val) => (val === "" || val === null || val === undefined ? null : Number(val)),
+    z.number().int().min(1).nullable()
+  ),
+  expiresAt: z.string().trim().nullable().optional(),
+  isActive: z.boolean().optional().default(true),
+});
+
+export const couponValidateSchema = z.object({
+  code: z.string().trim().min(2, "Enter a coupon code").max(40),
+  items: z.array(checkoutItemSchema).min(1, "Add items before applying a coupon"),
 });
 

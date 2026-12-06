@@ -4,6 +4,7 @@ import path from "path";
 import {
   adminPaymentActionSchema,
   checkoutSchema,
+  couponSchema,
   productSchema,
   supportQuerySchema,
 } from "@/lib/validations/schemas";
@@ -158,5 +159,29 @@ describe("Security boundaries", () => {
 
     walk(srcRoot);
     expect(violations).toEqual([]);
+  });
+});
+
+describe("Coupon validation", () => {
+  it("normalizes uppercase codes and rejects invalid percentage bounds", () => {
+    const invalidPct = couponSchema.safeParse({
+      code: "bad99",
+      discountPercent: 95,
+      maxUses: null,
+    });
+    expect(invalidPct.success).toBe(false);
+
+    const validProductCoupon = couponSchema.safeParse({
+      code: "biyyam15",
+      discountPercent: 15,
+      productId: VALID_PRODUCT_ID,
+      newUsersOnly: true,
+      maxUses: 100,
+    });
+    expect(validProductCoupon.success).toBe(true);
+    if (validProductCoupon.success) {
+      expect(validProductCoupon.data.code).toBe("BIYYAM15");
+      expect(validProductCoupon.data.newUsersOnly).toBe(true);
+    }
   });
 });

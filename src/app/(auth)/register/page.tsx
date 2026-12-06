@@ -64,7 +64,7 @@ function RegisterFormInner() {
   };
 
   return (
-    <div className="rounded-md border border-[#E8E4DA] bg-white p-6 sm:p-8 space-y-6 shadow-[0_6px_24px_-16px_rgba(18,61,43,0.18)]">
+    <div className="rounded-lg border border-[#E8E4DA] bg-white p-6 sm:p-8 space-y-6 shadow-[0_8px_30px_-16px_rgba(18,61,43,0.16)]">
       <div>
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#777D75]">
           Customer Account

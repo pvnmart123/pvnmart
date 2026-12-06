@@ -141,5 +141,33 @@ describe("Order and payment state machine transitions", () => {
       canTransitionPaymentStatus("pending_verification", "rejected").allowed
     ).toBe(true);
   });
+
+  it("calculates store-wide and product-specific coupon percentage discounts cleanly", () => {
+    const storeWide = calculateOrderTotals(
+      [
+        { productId: "p1", price: 1000, salePrice: null, quantity: 1 },
+        { productId: "p2", price: 500, salePrice: 400, quantity: 1 },
+      ],
+      { shipping_charge: 49, free_shipping_threshold: 999 },
+      { discountPercent: 10, productId: null }
+    );
+    expect(storeWide.subtotal).toBe(1400);
+    expect(storeWide.discount).toBe(140);
+    expect(storeWide.shipping).toBe(0);
+    expect(storeWide.total).toBe(1260);
+
+    const productOnly = calculateOrderTotals(
+      [
+        { productId: "p1", price: 1000, salePrice: null, quantity: 1 },
+        { productId: "p2", price: 500, salePrice: 400, quantity: 1 },
+      ],
+      { shipping_charge: 49, free_shipping_threshold: 999 },
+      { discountPercent: 20, productId: "p2" }
+    );
+    expect(productOnly.subtotal).toBe(1400);
+    expect(productOnly.discount).toBe(80);
+    expect(productOnly.shipping).toBe(0);
+    expect(productOnly.total).toBe(1320);
+  });
 });
 

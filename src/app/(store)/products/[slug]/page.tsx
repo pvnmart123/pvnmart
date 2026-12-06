@@ -42,9 +42,9 @@ export default function ProductDetailPage({
   return (
     <Suspense
       fallback={
-        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-12 grid gap-10 lg:grid-cols-12">
-          <Skeleton className="lg:col-span-7 aspect-[4/5] w-full" />
-          <div className="lg:col-span-5 space-y-4">
+        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-6 lg:py-8 grid gap-6 lg:gap-10 lg:grid-cols-12">
+          <Skeleton className="lg:col-span-6 aspect-[4/3] lg:h-[min(56vh,460px)] w-full" />
+          <div className="lg:col-span-6 space-y-4">
             <Skeleton className="h-8 w-3/4" />
             <Skeleton className="h-6 w-1/3" />
             <Skeleton className="h-32 w-full" />

@@ -177,6 +177,16 @@ async function OrderDetailContent({
                 {formatINR(Number(order.subtotal_amount))}
               </span>
             </div>
+            {Number(order.discount_amount ?? 0) > 0 && (
+              <div className="flex justify-between text-emerald-800 font-medium">
+                <span>
+                  Coupon Discount{order.coupon_code ? ` (${order.coupon_code})` : ""}
+                </span>
+                <span className="tabular-nums">
+                  -{formatINR(Number(order.discount_amount))}
+                </span>
+              </div>
+            )}
             <div className="flex justify-between text-ink-secondary">
               <span>Shipping</span>
               <span className="tabular-nums text-ink">

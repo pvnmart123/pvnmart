@@ -45,6 +45,18 @@ export function SettingsForm({ initial }: { initial: StoreSettings }) {
     ],
     maxProofSizeMb: String(initial.max_proof_size_mb ?? 5),
     newsletterEnabled: initial.newsletter_enabled,
+    offerBannerEnabled: initial.offer_banner_enabled ?? true,
+    offerBannerBadge: initial.offer_banner_badge ?? "New User Offer",
+    offerBannerTitle:
+      initial.offer_banner_title ??
+      "First Order Special: Get 10% Off Daily Essentials",
+    offerBannerSubtitle:
+      initial.offer_banner_subtitle ??
+      "Kotha customers ki welcome gift! Apply code WELCOME10 at checkout — valid on your first order.",
+    offerBannerCode: initial.offer_banner_code ?? "WELCOME10",
+    offerBannerCtaText:
+      initial.offer_banner_cta_text ?? "Shop & Apply Offer",
+    offerBannerCtaHref: initial.offer_banner_cta_href ?? "/products",
     policiesShipping: initial.policies_shipping,
     policiesReturns: initial.policies_returns,
     policiesPrivacy: initial.policies_privacy,
@@ -506,6 +518,121 @@ export function SettingsForm({ initial }: { initial: StoreSettings }) {
           />
           Show newsletter subscription bar in storefront footer
         </label>
+      </section>
+
+      {/* Offers & New-User Discount Banner */}
+      <section className="rounded-md border border-hairline bg-surface p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-ink">
+              Offers &amp; New-User Discount Banner
+            </h2>
+            <p className="mt-1 text-xs text-ink-secondary">
+              Displayed below categories on the homepage and at the top of
+              Catalog &amp; Cart with a 1-click coupon copy chip.
+            </p>
+          </div>
+
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.offerBannerEnabled}
+              onChange={(e) =>
+                setForm({ ...form, offerBannerEnabled: e.target.checked })
+              }
+              className="accent-accent"
+            />
+            Show Offers Banner on Storefront
+          </label>
+        </div>
+
+        <div className="grid sm:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-xs font-medium text-ink mb-1">
+              Badge Label
+            </label>
+            <input
+              value={form.offerBannerBadge}
+              onChange={(e) =>
+                setForm({ ...form, offerBannerBadge: e.target.value })
+              }
+              placeholder="New User Offer"
+              className="h-10 w-full rounded-md border border-hairline bg-canvas px-3 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-ink mb-1">
+              Featured Coupon Code (Optional)
+            </label>
+            <input
+              value={form.offerBannerCode}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  offerBannerCode: e.target.value.toUpperCase(),
+                })
+              }
+              placeholder="WELCOME10"
+              className="h-10 w-full rounded-md border border-hairline bg-canvas px-3 text-sm font-mono uppercase"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-ink mb-1">
+              CTA Button Text
+            </label>
+            <input
+              value={form.offerBannerCtaText}
+              onChange={(e) =>
+                setForm({ ...form, offerBannerCtaText: e.target.value })
+              }
+              placeholder="Shop & Apply Offer"
+              className="h-10 w-full rounded-md border border-hairline bg-canvas px-3 text-sm"
+            />
+          </div>
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-medium text-ink mb-1">
+              Offer Headline
+            </label>
+            <input
+              value={form.offerBannerTitle}
+              onChange={(e) =>
+                setForm({ ...form, offerBannerTitle: e.target.value })
+              }
+              placeholder="First Order Special: Get 10% Off Daily Essentials"
+              className="h-10 w-full rounded-md border border-hairline bg-canvas px-3 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-ink mb-1">
+              Offer CTA Link
+            </label>
+            <input
+              value={form.offerBannerCtaHref}
+              onChange={(e) =>
+                setForm({ ...form, offerBannerCtaHref: e.target.value })
+              }
+              placeholder="/products"
+              className="h-10 w-full rounded-md border border-hairline bg-canvas px-3 text-sm"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-ink mb-1">
+            Offer Description
+          </label>
+          <input
+            value={form.offerBannerSubtitle}
+            onChange={(e) =>
+              setForm({ ...form, offerBannerSubtitle: e.target.value })
+            }
+            placeholder="Kotha customers ki welcome gift! Apply code WELCOME10 at checkout..."
+            className="h-10 w-full rounded-md border border-hairline bg-canvas px-3 text-sm"
+          />
+        </div>
       </section>
 
       {/* Store Policies */}

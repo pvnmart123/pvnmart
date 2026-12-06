@@ -22,7 +22,7 @@ export const DEMO_GROCERY_SETTINGS: StoreSettings = {
   contact_email: "support@pvnmart.example",
   contact_phone: "+91 98200 11223",
   support_hours: "Mon–Sat, 8:00 AM – 8:00 PM IST",
-  store_address: "14 Indiranagar 100 Feet Road, Bengaluru, Karnataka 560038",
+  store_address: "Turakapeta, L.N. Peta Mandal, Srikakulam District, Andhra Pradesh 532458",
   upi_id: "pvnmart@okaxis",
   upi_payee_name: "PVN Mart",
   upi_qr_url: "/payment-QR.jpeg",
@@ -34,6 +34,14 @@ export const DEMO_GROCERY_SETTINGS: StoreSettings = {
   allowed_proof_formats: ["image/jpeg", "image/png", "image/webp"],
   max_proof_size_mb: 5,
   newsletter_enabled: true,
+  offer_banner_enabled: true,
+  offer_banner_badge: "New User Offer",
+  offer_banner_title: "First Order Special: Get 10% Off Daily Essentials",
+  offer_banner_subtitle:
+    "Kotha customers ki welcome gift! Apply code WELCOME10 at checkout — valid on your first order.",
+  offer_banner_code: "WELCOME10",
+  offer_banner_cta_text: "Shop & Apply Offer",
+  offer_banner_cta_href: "/products",
   policies_shipping:
     "Fresh produce and pantry orders are packed the same day and delivered within 24–72 hours across serviceable pin codes.",
   policies_returns:
@@ -127,6 +135,8 @@ export const DEMO_GROCERY_PRODUCTS: Product[] = [
     category: catMap["11111111-1111-4111-8111-111111111103"],
     name: "A2 Gir Cow Cultured Bilona Ghee (500ml)",
     slug: "a2-gir-cow-bilona-ghee",
+    telugu_name: "ఆవు నెయ్యి · Avu Neyyi",
+    search_keywords: "neyyi, avu neyyi, ghee, bilona, నెయ్యి",
     short_description: "Slow-churned from whole curd of grass-fed Gir cows · 500ml glass jar.",
     description:
       "Prepared using the traditional bilona method by churning cultured A2 curd and simmering gently over a low flame. Rich granular texture with a warm, nutty aroma.",
@@ -188,6 +198,8 @@ export const DEMO_GROCERY_PRODUCTS: Product[] = [
     category: catMap["11111111-1111-4111-8111-111111111101"],
     name: "Hass Avocados & Vine Tomatoes Box (1.2 kg)",
     slug: "hass-avocados-vine-tomatoes-box",
+    telugu_name: "టమాటో & అవకాడో · Tomato Box",
+    search_keywords: "tomato, tamata, avocado, టమాటా",
     short_description: "3 ripe-ready Hass avocados + 600g heirloom vine tomatoes.",
     description:
       "Hand-sorted morning harvest packed in ventilated kraft trays. Ideal for breakfast toasts, fresh salads, and everyday cooking.",
@@ -249,6 +261,8 @@ export const DEMO_GROCERY_PRODUCTS: Product[] = [
     category: catMap["11111111-1111-4111-8111-111111111105"],
     name: "Wild Himalayan Multiflora Raw Honey (500g)",
     slug: "himalayan-multiflora-raw-honey",
+    telugu_name: "అడవి తేనె · Adavi Tene",
+    search_keywords: "tene, thene, honey, adavi thene, తేనె",
     short_description: "Unheated, unfiltered raw forest honey · NMR tested pure.",
     description:
       "Harvested ethically from high-altitude Himalayan wildflowers. Packed without pasteurization or micro-filtration to preserve natural enzymes and pollen.",
@@ -310,6 +324,8 @@ export const DEMO_GROCERY_PRODUCTS: Product[] = [
     category: catMap["11111111-1111-4111-8111-111111111102"],
     name: "2-Year Aged Dehraduni Basmati Rice (2 kg)",
     slug: "aged-dehraduni-basmati-rice",
+    telugu_name: "బాస్మతి బియ్యం · Basmati Biyyam",
+    search_keywords: "biyyam, rice, basmati, అన్నం, బియ్యం",
     short_description: "Extra-long aromatic heritage grains · naturally aged 24 months.",
     description:
       "Single-harvest basmati aged in breathable jute sacks for slender, non-sticky elongation and unmistakable floral aroma.",
@@ -371,6 +387,8 @@ export const DEMO_GROCERY_PRODUCTS: Product[] = [
     category: catMap["11111111-1111-4111-8111-111111111104"],
     name: "Country Multigrain Sourdough Loaf (550g)",
     slug: "country-multigrain-sourdough",
+    telugu_name: "మల్టీగ్రెయిన్ బ్రెడ్ · Multigrain Bread",
+    search_keywords: "bread, sourdough, బ్రెడ్",
     short_description: "36-hour naturally fermented loaf with toasted flax & sesame.",
     description:
       "Stone-baked every morning using organic whole-wheat flour, wild starter, sea salt, and toasted seeds. Crisp crust with an open, tender crumb.",
@@ -432,6 +450,8 @@ export const DEMO_GROCERY_PRODUCTS: Product[] = [
     category: catMap["11111111-1111-4111-8111-111111111106"],
     name: "Chikmagalur Single-Estate Roast Coffee (250g)",
     slug: "chikmagalur-estate-roast-coffee",
+    telugu_name: "కాఫీ పొడి · Filter Coffee Podi",
+    search_keywords: "coffee, kafi, kapi, coffee podi, కాఫీ",
     short_description: "100% shade-grown Arabica · notes of dark cocoa & toasted hazelnut.",
     description:
       "Medium-dark roast washed Arabica sourced from 4,200ft elevation estates in Chikmagalur. Ground fresh or packed whole bean.",
@@ -494,6 +514,8 @@ export const DEMO_GROCERY_PRODUCTS: Product[] = [
     category: catMap["11111111-1111-4111-8111-111111111103"],
     name: "Wood-Pressed Groundnut Cooking Oil (1 Litre)",
     slug: "wood-pressed-groundnut-oil",
+    telugu_name: "వేరుశనగ నూనె · Palli Nune",
+    search_keywords: "nune, verusanaga nune, palli oil, groundnut oil, నూనె",
     short_description: "Kachi ghani cold-pressed Saurashtra peanuts · zero hexane.",
     description:
       "Extracted slowly in traditional wooden chekku presses under 40°C to preserve natural antioxidants and sweet peanut flavour.",
@@ -555,6 +577,8 @@ export const DEMO_GROCERY_PRODUCTS: Product[] = [
     category: catMap["11111111-1111-4111-8111-111111111101"],
     name: "Organic Baby Spinach & Crisp Greens Pack (500g)",
     slug: "organic-baby-spinach-greens",
+    telugu_name: "పాలకూర & ఆకుకూరలు · Palakura Greens",
+    search_keywords: "palakura, akukura, spinach, ఆకుకూరలు, పాలకూర",
     short_description: "Hydro-washed tender spinach, kale, and salad leaves · ready to toss.",
     description:
       "Grown without synthetic pesticides and harvested at dawn for crisp leaf integrity and vibrant flavour.",
@@ -616,6 +640,8 @@ export const DEMO_GROCERY_PRODUCTS: Product[] = [
     category: catMap["11111111-1111-4111-8111-111111111106"],
     name: "Kashmiri Mamra Almonds & W240 Cashews Combo (500g)",
     slug: "mamra-almonds-cashews-combo",
+    telugu_name: "బాదం & జీడిపప్పు · Badam & Jeedipappu",
+    search_keywords: "badam, jeedipappu, cashew, almond, బాదం, జీడిపప్పు",
     short_description: "250g high-oil Mamra almonds + 250g whole Goan W240 cashews.",
     description:
       "Naturally sweet, crunchy kernels packed in airtight glass jars for snacking, smoothies, and festive cooking.",
@@ -678,6 +704,8 @@ export const DEMO_GROCERY_PRODUCTS: Product[] = [
     category: catMap["11111111-1111-4111-8111-111111111105"],
     name: "Lakadong High-Curcumin Turmeric Powder (200g)",
     slug: "lakadong-turmeric-powder",
+    telugu_name: "పసుపు పొడి · Lakadong Pasupu",
+    search_keywords: "pasupu, turmeric, haldi, పసుపు",
     short_description: "Single-origin Meghalaya turmeric (7%+ natural curcumin).",
     description:
       "Sun-dried and stone-ground in small batches from West Jaintia Hills farms. Deep amber colour and earthy warmth.",
@@ -740,6 +768,8 @@ export const DEMO_GROCERY_PRODUCTS: Product[] = [
     category: catMap["11111111-1111-4111-8111-111111111104"],
     name: "Pasture-Raised Brown Eggs (Pack of 12)",
     slug: "pasture-raised-brown-eggs",
+    telugu_name: "బ్రౌన్ గుడ్లు · Kodi Gudlu",
+    search_keywords: "gudlu, kodi gudlu, eggs, కోడిగుడ్లు, గుడ్లు",
     short_description: "Free-range hens fed herbal greens & flax · rich golden yolks.",
     description:
       "Laid by free-roaming hens on open pasture without antibiotics or synthetic hormones. Packed in cushioned pulp cartons.",
@@ -801,6 +831,8 @@ export const DEMO_GROCERY_PRODUCTS: Product[] = [
     category: catMap["11111111-1111-4111-8111-111111111102"],
     name: "Unpolished Khapli Emmer Wheat Atta (5 kg)",
     slug: "khapli-emmer-wheat-atta",
+    telugu_name: "గోధుమ పిండి · Godhuma Pindi",
+    search_keywords: "godhuma pindi, atta, wheat flour, గోధుమ పిండి",
     short_description: "Low-GI ancient grain stone-milled whole wheat flour.",
     description:
       "Chakki-ground at slow RPM from heirloom Khapli wheat to keep bran, germ, and natural dietary fibre intact for soft rotis.",
