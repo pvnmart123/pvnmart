@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { AuthError, requireAdmin } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { adminOrderStatusSchema } from "@/lib/validations/schemas";
+import { sendOrderStatusEmail } from "@/lib/email/resend";
 
 export async function POST(
   request: Request,
@@ -35,6 +36,8 @@ export async function POST(
         { status: 400 }
       );
     }
+
+    await sendOrderStatusEmail(orderId, parsed.data.orderStatus);
 
     return NextResponse.json({ ok: true });
   } catch (err) {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { checkoutSchema } from "@/lib/validations/schemas";
+import { sendOrderPlacedEmail } from "@/lib/email/resend";
 
 export async function POST(request: Request) {
   if (!isSupabaseConfigured()) {
@@ -125,6 +126,8 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
+
+  await sendOrderPlacedEmail(created.order_id);
 
   return NextResponse.json({
     orderId: created.order_id,

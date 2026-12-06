@@ -17,9 +17,19 @@ function RegisterFormInner() {
   const [phone, setPhone] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [step, setStep] = React.useState<"form" | "otp">("form");
+  const [otpToken, setOtpToken] = React.useState("");
+  const [resendCooldown, setResendCooldown] = React.useState(0);
+  const [resending, setResending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
+
+  React.useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const id = window.setTimeout(() => setResendCooldown((c) => c - 1), 1000);
+    return () => window.clearTimeout(id);
+  }, [resendCooldown]);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,9 +61,19 @@ function RegisterFormInner() {
       if (data.session) {
         router.push(redirectTo);
         router.refresh();
+      } else if (
+        data.user &&
+        Array.isArray(data.user.identities) &&
+        data.user.identities.length === 0
+      ) {
+        setError(
+          "An account with this email is already registered. Please sign in instead."
+        );
       } else {
+        setStep("otp");
+        setResendCooldown(30);
         setNotice(
-          "Account created. Please check your email inbox to confirm your address before signing in."
+          `We sent a verification code to ${email.trim()}. Enter the code below to finish creating your account.`
         );
       }
     } catch {
@@ -62,6 +82,152 @@ function RegisterFormInner() {
       setLoading(false);
     }
   };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const token = otpToken.trim();
+    if (token.length < 6) {
+      setError("Please enter the 6-digit verification code from your email.");
+      return;
+    }
+
+    setError(null);
+    setNotice(null);
+    setLoading(true);
+
+    try {
+      const supabase = createClient();
+      const { error: verifyError } = await supabase.auth.verifyOtp({
+        email: email.trim(),
+        token,
+        type: "signup",
+      });
+
+      if (verifyError) {
+        setError(verifyError.message);
+        return;
+      }
+
+      router.push(redirectTo);
+      router.refresh();
+    } catch {
+      setError("Unable to verify code. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (resendCooldown > 0 || resending) return;
+    setError(null);
+    setNotice(null);
+    setResending(true);
+
+    try {
+      const supabase = createClient();
+      const { error: resendError } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim(),
+      });
+      if (resendError) {
+        setError(resendError.message);
+        return;
+      }
+      setResendCooldown(30);
+      setNotice(`A fresh verification code has been sent to ${email.trim()}.`);
+    } catch {
+      setError("Unable to resend verification code.");
+    } finally {
+      setResending(false);
+    }
+  };
+
+  if (step === "otp") {
+    return (
+      <div className="rounded-lg border border-[#E8E4DA] bg-white p-6 sm:p-8 space-y-6 shadow-[0_8px_30px_-16px_rgba(18,61,43,0.16)]">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#777D75]">
+            Email Verification
+          </p>
+          <h1 className="mt-1.5 font-editorial text-3xl text-[#202720]">
+            Enter OTP Code
+          </h1>
+          <p className="mt-1 text-xs text-[#515850]">
+            Mee email (<span className="font-medium text-[#202720]">{email.trim()}</span>) ki vachina verification code ikkada enter cheyandi.
+          </p>
+        </div>
+
+        <form onSubmit={handleVerifyOtp} className="space-y-4">
+          <div>
+            <label
+              htmlFor="register-otp"
+              className="block text-xs font-medium text-[#202720] mb-1.5"
+            >
+              Verification Code (OTP)
+            </label>
+            <input
+              id="register-otp"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              required
+              minLength={6}
+              maxLength={8}
+              value={otpToken}
+              onChange={(e) =>
+                setOtpToken(e.target.value.replace(/[^0-9]/g, ""))
+              }
+              className="h-12 w-full rounded-md border border-[#E8E4DA] bg-[#F8F6F0] px-3 text-center font-mono text-xl font-semibold tracking-[0.35em] text-[#202720] focus:border-[#123D2B] focus:bg-white focus:outline-none"
+              placeholder="••••••"
+            />
+          </div>
+
+          {error && (
+            <p className="rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+              {error}
+            </p>
+          )}
+          {notice && (
+            <p className="rounded-sm border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+              {notice}
+            </p>
+          )}
+
+          <Button type="submit" size="lg" loading={loading} className="w-full">
+            Verify &amp; Continue
+          </Button>
+        </form>
+
+        <div className="flex items-center justify-between border-t border-[#E8E4DA] pt-4 text-xs">
+          <button
+            type="button"
+            disabled={resendCooldown > 0 || resending}
+            onClick={handleResendOtp}
+            className="font-semibold text-[#123D2B] hover:underline disabled:text-[#777D75] disabled:no-underline cursor-pointer"
+          >
+            {resendCooldown > 0
+              ? `Resend code in ${resendCooldown}s`
+              : resending
+                ? "Sending..."
+                : "Resend OTP"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setStep("form");
+              setOtpToken("");
+              setError(null);
+              setNotice(null);
+            }}
+            className="text-[#777D75] hover:text-[#202720] cursor-pointer"
+          >
+            Change email
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-lg border border-[#E8E4DA] bg-white p-6 sm:p-8 space-y-6 shadow-[0_8px_30px_-16px_rgba(18,61,43,0.16)]">

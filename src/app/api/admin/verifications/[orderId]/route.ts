@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { AuthError, requireAdmin } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { adminPaymentActionSchema } from "@/lib/validations/schemas";
+import {
+  sendPaymentRejectedEmail,
+  sendPaymentVerifiedEmail,
+} from "@/lib/email/resend";
 
 export async function POST(
   request: Request,
@@ -36,6 +40,8 @@ export async function POST(
         );
       }
 
+      await sendPaymentVerifiedEmail(orderId);
+
       return NextResponse.json({ ok: true, status: "verified" });
     } else {
       const { error } = await supabase.rpc("admin_reject_payment", {
@@ -50,6 +56,8 @@ export async function POST(
           { status: 400 }
         );
       }
+
+      await sendPaymentRejectedEmail(orderId, parsed.data.reason);
 
       return NextResponse.json({ ok: true, status: "rejected" });
     }
