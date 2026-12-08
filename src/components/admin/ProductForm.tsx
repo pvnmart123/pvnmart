@@ -6,6 +6,7 @@ import { Plus, Star, Trash2, Upload } from "lucide-react";
 import type { Category, Product } from "@/types/database";
 import { slugify } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toaster";
 
 const MAX_IMAGES_PER_PRODUCT = 4;
 
@@ -24,6 +25,7 @@ export function ProductForm({
 }) {
   const router = useRouter();
   const isEditing = Boolean(initialProduct);
+  const { toast } = useToast();
 
   const [name, setName] = React.useState(initialProduct?.name ?? "");
   const [slug, setSlug] = React.useState(initialProduct?.slug ?? "");
@@ -214,14 +216,23 @@ export function ProductForm({
 
       const json = await res.json();
       if (!res.ok) {
-        setError(json.error ?? "Failed to save product.");
+        const msg = json.error ?? "Failed to save product.";
+        setError(msg);
+        toast.error(msg, { title: "Product not saved" });
         return;
       }
 
+      toast.success(
+        isEditing
+          ? `"${name}" updated successfully.`
+          : `"${name}" added to store!`
+      );
       router.push("/admin/products");
       router.refresh();
     } catch {
-      setError("Network error while saving product.");
+      const msg = "Network error while saving product.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }

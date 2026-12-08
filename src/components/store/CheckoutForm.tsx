@@ -20,6 +20,7 @@ import { UpiQrDisplay } from "./UpiQrDisplay";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useToast } from "@/components/ui/Toaster";
 import { formatINR } from "@/lib/format";
 import { calculateOrderTotals } from "@/lib/orders/state-machine";
 import { checkoutSchema, type CheckoutInput } from "@/lib/validations/schemas";
@@ -39,6 +40,7 @@ export function CheckoutForm({
 }: CheckoutFormProps) {
   const router = useRouter();
   const { items, hydrated, clearCart } = useCart();
+  const { toast } = useToast();
 
   const defaultAddr =
     savedAddresses.find((a) => a.is_default) ?? savedAddresses[0] ?? null;
@@ -153,14 +155,19 @@ export function CheckoutForm({
       const json = await res.json();
 
       if (!res.ok) {
-        setProofError(json.error ?? "Failed to upload payment screenshot.");
+        const msg = json.error ?? "Failed to upload payment screenshot.";
+        setProofError(msg);
+        toast.error(msg, { title: "Screenshot upload failed" });
         return;
       }
 
       setValue("screenshotPath", json.path, { shouldValidate: true });
       setProofPreviewName(file.name);
+      toast.success("Payment screenshot uploaded.");
     } catch {
-      setProofError("Network error while uploading screenshot.");
+      const msg = "Network error while uploading screenshot.";
+      setProofError(msg);
+      toast.error(msg);
     } finally {
       setUploadingProof(false);
     }
@@ -185,7 +192,9 @@ export function CheckoutForm({
       });
       const json = await res.json();
       if (!res.ok) {
-        setCouponError(json.error ?? "Unable to apply coupon.");
+        const msg = json.error ?? "Unable to apply coupon.";
+        setCouponError(msg);
+        toast.error(msg, { title: "Coupon not applied" });
         return;
       }
       setAppliedCoupon({
@@ -197,8 +206,22 @@ export function CheckoutForm({
       });
       setCouponInput(json.code);
       setValue("couponCode", json.code);
+      toast.success(json.message ?? `Coupon ${json.code} applied!`);
+
+      // Celebratory confetti burst in PVN Mart's palette (respects reduced motion)
+      void import("canvas-confetti").then(({ default: confetti }) => {
+        confetti({
+          particleCount: 70,
+          spread: 68,
+          origin: { y: 0.68 },
+          colors: ["#123D2B", "#09291D", "#D4AF37", "#4E8B63", "#F8F6F0"],
+          disableForReducedMotion: true,
+        });
+      });
     } catch {
-      setCouponError("Network error while checking coupon.");
+      const msg = "Network error while checking coupon.";
+      setCouponError(msg);
+      toast.error(msg);
     } finally {
       setCouponBusy(false);
     }
@@ -222,15 +245,21 @@ export function CheckoutForm({
       const json = await res.json();
 
       if (!res.ok) {
-        setSubmitError(json.error ?? "Could not place order. Please review your details.");
+        const msg =
+          json.error ?? "Could not place order. Please review your details.";
+        setSubmitError(msg);
+        toast.error(msg, { title: "Order not placed" });
         return;
       }
 
+      toast.success(`Order ${json.orderNumber} placed successfully!`);
       clearCart();
       router.push(`/orders/${json.orderId}?submitted=1`);
       router.refresh();
     } catch {
-      setSubmitError("Network error while submitting order.");
+      const msg = "Network error while submitting order.";
+      setSubmitError(msg);
+      toast.error(msg);
     }
   };
 
@@ -273,22 +302,22 @@ export function CheckoutForm({
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12">
-      <div className="border-b border-hairline pb-6">
+    <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12 overflow-x-clip">
+      <div className="border-b border-hairline pb-5 sm:pb-6">
         <p className="text-xs uppercase tracking-[0.18em] text-ink-muted">
           Checkout
         </p>
-        <h1 className="mt-1.5 font-editorial text-4xl text-ink">
+        <h1 className="mt-1.5 font-editorial text-3xl sm:text-4xl text-ink">
           Delivery &amp; Payment
         </h1>
       </div>
 
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="mt-10 grid gap-10 lg:grid-cols-12"
+        className="mt-8 sm:mt-10 grid gap-8 lg:gap-10 lg:grid-cols-12"
       >
         {/* Left: Delivery & Payment Details */}
-        <div className="lg:col-span-7 space-y-10">
+        <div className="lg:col-span-7 min-w-0 space-y-8 sm:space-y-10">
           {/* Saved Address Selector */}
           {savedAddresses.length > 0 && (
             <section className="space-y-3">
@@ -333,7 +362,7 @@ export function CheckoutForm({
           )}
 
           {/* Customer & Shipping Form */}
-          <section className="space-y-5 rounded-md border border-hairline bg-surface p-6">
+          <section className="space-y-5 rounded-md border border-hairline bg-surface p-4 sm:p-6 min-w-0">
             <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-ink">
               1. Customer &amp; Delivery Address
             </h2>
@@ -480,7 +509,7 @@ export function CheckoutForm({
           </section>
 
           {/* Payment Method Selection */}
-          <section className="space-y-5 rounded-md border border-hairline bg-surface p-6">
+          <section className="space-y-5 rounded-md border border-hairline bg-surface p-4 sm:p-6 min-w-0">
             <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-ink">
               2. Payment Method
             </h2>
@@ -558,16 +587,18 @@ export function CheckoutForm({
                     privately for verification only.
                   </p>
 
-                  <label className="flex items-center justify-between gap-3 rounded-md border border-dashed border-hairline bg-canvas px-4 py-3 cursor-pointer hover:border-accent transition-colors">
-                    <span className="flex items-center gap-2 text-xs text-ink-secondary">
-                      <Upload className="h-4 w-4 text-accent" />
-                      {uploadingProof
-                        ? "Uploading screenshot..."
-                        : proofPreviewName
-                        ? `Uploaded: ${proofPreviewName}`
-                        : "Choose payment screenshot"}
+                  <label className="flex items-center justify-between gap-3 rounded-md border border-dashed border-hairline bg-canvas px-4 py-3 cursor-pointer hover:border-accent transition-colors min-w-0 overflow-hidden">
+                    <span className="flex items-center gap-2 text-xs text-ink-secondary min-w-0">
+                      <Upload className="h-4 w-4 text-accent shrink-0" />
+                      <span className="truncate">
+                        {uploadingProof
+                          ? "Uploading screenshot..."
+                          : proofPreviewName
+                          ? `Uploaded: ${proofPreviewName}`
+                          : "Choose payment screenshot"}
+                      </span>
                     </span>
-                    <span className="text-xs font-medium text-accent">
+                    <span className="text-xs font-medium text-accent shrink-0">
                       Browse
                     </span>
                     <input
@@ -612,8 +643,8 @@ export function CheckoutForm({
         </div>
 
         {/* Right: Order Review & Submit */}
-        <aside className="lg:col-span-5">
-          <div className="rounded-md border border-hairline bg-surface p-6 space-y-5 sticky top-28">
+        <aside className="lg:col-span-5 min-w-0">
+          <div className="rounded-md border border-hairline bg-surface p-4 sm:p-6 space-y-5 lg:sticky lg:top-36 min-w-0">
             <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-ink">
               Order Review
             </h2>
@@ -727,9 +758,7 @@ export function CheckoutForm({
               <div className="flex justify-between text-ink-secondary">
                 <span>Shipping</span>
                 <span className="tabular-nums text-ink">
-                  {totals.shipping === 0
-                    ? "Complimentary"
-                    : formatINR(totals.shipping)}
+                  {formatINR(totals.shipping)}
                 </span>
               </div>
               <div className="flex justify-between items-baseline border-t border-hairline pt-3">

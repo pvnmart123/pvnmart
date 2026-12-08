@@ -62,7 +62,7 @@ export default function StoreLayout({
         >
           <DynamicHeader />
         </Suspense>
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 min-w-0 overflow-x-clip">{children}</main>
         <Suspense
           fallback={
             <StoreFooter settings={DEFAULT_STORE_SETTINGS} categories={[]} />

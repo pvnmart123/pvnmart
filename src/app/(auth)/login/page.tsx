@@ -7,11 +7,13 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
 import { PasswordInput } from "@/components/ui/PasswordInput";
+import { useToast } from "@/components/ui/Toaster";
 
 function LoginFormInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirect") || "/account";
+  const { toast } = useToast();
 
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
@@ -29,13 +31,21 @@ function LoginFormInner() {
         password,
       });
       if (signInError) {
-        setError(signInError.message);
+        const friendly =
+          signInError.message === "Invalid login credentials"
+            ? "Invalid email or password. Please try again."
+            : signInError.message;
+        setError(friendly);
+        toast.error(friendly, { title: "Sign in failed" });
         return;
       }
+      toast.success("Welcome back to PVN Mart!");
       router.push(redirectTo);
       router.refresh();
     } catch {
-      setError("Unable to sign in. Check Supabase configuration.");
+      const msg = "Unable to sign in. Check Supabase configuration.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }

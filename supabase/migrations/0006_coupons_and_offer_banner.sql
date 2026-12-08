@@ -157,9 +157,9 @@ begin
     raise exception 'INVALID_IDEMPOTENCY_KEY: Valid idempotency key is required.';
   end if;
 
-  select * into v_existing
-  from public.orders
-  where user_id = p_user_id and idempotency_key = p_idempotency_key;
+  select o.* into v_existing
+  from public.orders o
+  where o.user_id = p_user_id and o.idempotency_key = p_idempotency_key;
 
   if found then
     return query
@@ -211,9 +211,9 @@ begin
 
     if v_coupon.new_users_only then
       if exists (
-        select 1 from public.orders
-        where user_id = p_user_id
-          and order_status <> 'cancelled'
+        select 1 from public.orders o
+        where o.user_id = p_user_id
+          and o.order_status <> 'cancelled'
       ) then
         raise exception 'COUPON_NEW_USERS_ONLY: Coupon "%" is only valid on your first order.', v_coupon_code;
       end if;

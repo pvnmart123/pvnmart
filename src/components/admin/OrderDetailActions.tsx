@@ -10,9 +10,12 @@ import {
   ORDER_STATUS_LABELS,
 } from "@/lib/orders/state-machine";
 import { Button } from "@/components/ui/Button";
+import { OrderStatusBadge } from "@/components/ui/Badge";
+import { useToast } from "@/components/ui/Toaster";
 
 export function OrderDetailActions({ order }: { order: Order }) {
   const router = useRouter();
+  const { toast } = useToast();
   const allowedNext = (ALLOWED_ORDER_TRANSITIONS[order.order_status] ?? []).filter(
     (target) => {
       if (
@@ -27,8 +30,11 @@ export function OrderDetailActions({ order }: { order: Order }) {
   );
 
   const [selectedStatus, setSelectedStatus] = React.useState<OrderStatus | "">(
-    allowedNext[0] ?? ""
+    ""
   );
+  const effectiveStatus = allowedNext.includes(selectedStatus as OrderStatus)
+    ? (selectedStatus as OrderStatus)
+    : "";
   const [markCodPaid, setMarkCodPaid] = React.useState(false);
   const [note, setNote] = React.useState("");
   const [saving, setSaving] = React.useState(false);
@@ -40,7 +46,7 @@ export function OrderDetailActions({ order }: { order: Order }) {
 
   const handleStatusSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedStatus) return;
+    if (!effectiveStatus) return;
     setError(null);
     setSaving(true);
     try {
@@ -48,20 +54,28 @@ export function OrderDetailActions({ order }: { order: Order }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          orderStatus: selectedStatus,
+          orderStatus: effectiveStatus,
           markCodPaid,
           note: note.trim() || undefined,
         }),
       });
       const json = await res.json();
       if (!res.ok) {
-        setError(json.error ?? "Unable to update order status.");
+        const msg = json.error ?? "Unable to update order status.";
+        setError(msg);
+        toast.error(msg);
         return;
       }
+      const nextLabel = ORDER_STATUS_LABELS[effectiveStatus] ?? effectiveStatus;
       setNote("");
+      setMarkCodPaid(false);
+      setSelectedStatus("");
+      toast.success(`Order status updated to "${nextLabel}".`);
       router.refresh();
     } catch {
-      setError("Network error while updating status.");
+      const msg = "Network error while updating status.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -141,9 +155,12 @@ export function OrderDetailActions({ order }: { order: Order }) {
 
       {/* Fulfilment Status Controls */}
       <div className="rounded-md border border-hairline bg-surface p-5 space-y-4">
-        <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">
-          Update Fulfilment Status
-        </h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">
+            Update Fulfilment Status
+          </h3>
+          <OrderStatusBadge status={order.order_status} />
+        </div>
 
         {order.payment_method === "upi" &&
         order.payment_status === "pending_verification" ? (
@@ -163,15 +180,16 @@ export function OrderDetailActions({ order }: { order: Order }) {
           <form onSubmit={handleStatusSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-medium text-ink mb-1.5">
-                Next Status
+                Change Status To
               </label>
               <select
-                value={selectedStatus}
+                value={effectiveStatus}
                 onChange={(e) =>
-                  setSelectedStatus(e.target.value as OrderStatus)
+                  setSelectedStatus((e.target.value as OrderStatus) || "")
                 }
                 className="h-10 w-full rounded-md border border-hairline bg-canvas px-3 text-sm focus:border-accent focus:outline-none"
               >
+                <option value="">Select next status...</option>
                 {allowedNext.map((status) => (
                   <option key={status} value={status}>
                     {ORDER_STATUS_LABELS[status]}
@@ -182,7 +200,7 @@ export function OrderDetailActions({ order }: { order: Order }) {
 
             {order.payment_method === "cod" &&
               order.payment_status === "pending" &&
-              selectedStatus === "delivered" && (
+              effectiveStatus === "delivered" && (
                 <label className="flex items-center gap-2 text-xs text-ink cursor-pointer">
                   <input
                     type="checkbox"
@@ -208,7 +226,12 @@ export function OrderDetailActions({ order }: { order: Order }) {
 
             {error && <p className="text-xs text-red-700">{error}</p>}
 
-            <Button type="submit" loading={saving} className="w-full">
+            <Button
+              type="submit"
+              loading={saving}
+              disabled={!effectiveStatus}
+              className="w-full"
+            >
               Update Order Status
             </Button>
           </form>

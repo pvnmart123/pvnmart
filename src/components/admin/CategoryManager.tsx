@@ -6,6 +6,7 @@ import { Pencil, Plus, Trash2, Upload } from "lucide-react";
 import type { Category } from "@/types/database";
 import { slugify } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toaster";
 import { Badge } from "@/components/ui/Badge";
 
 export function CategoryManager({
@@ -14,6 +15,7 @@ export function CategoryManager({
   initialCategories: Category[];
 }) {
   const router = useRouter();
+  const { toast } = useToast();
   const [categories, setCategories] =
     React.useState<Category[]>(initialCategories);
 
@@ -99,7 +101,9 @@ export function CategoryManager({
       });
       const json = await res.json();
       if (!res.ok) {
-        setError(json.error ?? "Failed to save category.");
+        const msg = json.error ?? "Failed to save category.";
+        setError(msg);
+        toast.error(msg);
         return;
       }
 
@@ -119,8 +123,10 @@ export function CategoryManager({
               : c
           )
         );
+        toast.success(`Category "${payload.name}" updated.`);
       } else if (json.category) {
         setCategories((prev) => [...prev, json.category]);
+        toast.success(`Category "${payload.name}" created.`);
       }
 
       resetForm();
@@ -138,11 +144,14 @@ export function CategoryManager({
     });
     const json = await res.json();
     if (!res.ok) {
-      setError(json.error ?? "Failed to delete category.");
+      const msg = json.error ?? "Failed to delete category.";
+      setError(msg);
+      toast.error(msg);
       return;
     }
     setCategories((prev) => prev.filter((c) => c.id !== id));
     if (editingId === id) resetForm();
+    toast.info("Category deleted.");
     router.refresh();
   };
 

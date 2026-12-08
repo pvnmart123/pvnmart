@@ -10,10 +10,12 @@ import { calculateOrderTotals } from "@/lib/orders/state-machine";
 import { OfferBannerStrip } from "@/components/store/OfferBannerStrip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useToast } from "@/components/ui/Toaster";
 
 export function CartView({ settings }: { settings: StoreSettings }) {
   const { items, hydrated, subtotal, updateQuantity, removeItem } = useCart();
   const [notice, setNotice] = React.useState<string | null>(null);
+  const { toast } = useToast();
 
   if (!hydrated) {
     return (
@@ -145,6 +147,7 @@ export function CartView({ settings }: { settings: StoreSettings }) {
                           );
                           if (!res.ok && res.message) {
                             setNotice(res.message);
+                            toast.warning(res.message);
                           } else {
                             setNotice(null);
                           }
@@ -158,7 +161,10 @@ export function CartView({ settings }: { settings: StoreSettings }) {
 
                     <button
                       type="button"
-                      onClick={() => removeItem(item.productId)}
+                      onClick={() => {
+                        removeItem(item.productId);
+                        toast.info(`Removed "${item.name}" from cart.`);
+                      }}
                       className="inline-flex items-center gap-1 text-xs text-ink-muted hover:text-red-700 transition-colors cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -188,14 +194,12 @@ export function CartView({ settings }: { settings: StoreSettings }) {
               <div className="flex justify-between text-ink-secondary">
                 <span>Shipping</span>
                 <span className="tabular-nums text-ink">
-                  {totals.shipping === 0
-                    ? "Complimentary"
-                    : formatINR(totals.shipping)}
+                  {formatINR(totals.shipping)}
                 </span>
               </div>
               {amountToFreeShipping > 0 && (
                 <p className="text-xs text-accent bg-accent-soft px-3 py-2 rounded-sm">
-                  Add {formatINR(amountToFreeShipping)} more for complimentary
+                  Add {formatINR(amountToFreeShipping)} more for free
                   shipping.
                 </p>
               )}

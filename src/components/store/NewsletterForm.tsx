@@ -2,11 +2,13 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toaster";
 
 export function NewsletterForm() {
   const [email, setEmail] = React.useState("");
   const [status, setStatus] = React.useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = React.useState("");
+  const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,16 +24,21 @@ export function NewsletterForm() {
       });
       const data = await res.json();
       if (!res.ok) {
+        const msg = data.error ?? "Unable to subscribe right now.";
         setStatus("error");
-        setMessage(data.error ?? "Unable to subscribe right now.");
+        setMessage(msg);
+        toast.error(msg);
         return;
       }
       setStatus("success");
       setMessage("Thank you for subscribing.");
+      toast.success("Subscribed to PVN Mart updates!");
       setEmail("");
     } catch {
+      const msg = "Network error. Please try again.";
       setStatus("error");
-      setMessage("Network error. Please try again.");
+      setMessage(msg);
+      toast.error(msg);
     }
   };
 

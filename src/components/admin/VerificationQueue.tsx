@@ -16,6 +16,7 @@ import { formatDateTime, formatINR } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { useToast } from "@/components/ui/Toaster";
 
 export function VerificationQueue({
   initialOrders,
@@ -23,6 +24,7 @@ export function VerificationQueue({
   initialOrders: Order[];
 }) {
   const router = useRouter();
+  const { toast } = useToast();
   const [orders, setOrders] = React.useState<Order[]>(initialOrders);
   const [signedUrls, setSignedUrls] = React.useState<Record<string, string>>({});
   const [loadingProof, setLoadingProof] = React.useState<Record<string, boolean>>({});
@@ -99,15 +101,24 @@ export function VerificationQueue({
       const json = await res.json();
 
       if (!res.ok) {
-        setActionError(json.error ?? "Failed to update verification status.");
+        const msg = json.error ?? "Failed to update verification status.";
+        setActionError(msg);
+        toast.error(msg);
         return;
       }
 
+      toast.success(
+        modalState.mode === "verify"
+          ? `Payment verified for Order ${modalState.order.order_number}.`
+          : `Payment rejected for Order ${modalState.order.order_number}.`
+      );
       setOrders((prev) => prev.filter((o) => o.id !== modalState.order.id));
       setModalState(null);
       router.refresh();
     } catch {
-      setActionError("Network error while updating verification status.");
+      const msg = "Network error while updating verification status.";
+      setActionError(msg);
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }

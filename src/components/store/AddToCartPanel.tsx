@@ -6,9 +6,11 @@ import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
 import type { Product } from "@/types/database";
 import { useCart } from "./CartProvider";
 import { Button } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toaster";
 
 export function AddToCartPanel({ product }: { product: Product }) {
   const { addItem, items } = useCart();
+  const { toast } = useToast();
   const [quantity, setQuantity] = React.useState(1);
   const [feedback, setFeedback] = React.useState<{
     type: "success" | "error";
@@ -42,17 +44,21 @@ export function AddToCartPanel({ product }: { product: Product }) {
     );
 
     if (!result.ok) {
+      const msg = result.message ?? "Unable to add item to cart.";
       setFeedback({
         type: "error",
-        text: result.message ?? "Unable to add item to cart.",
+        text: msg,
       });
+      toast.error(msg);
       return;
     }
 
+    const successText = `Added ${quantity} × "${product.name}" to your cart.`;
     setFeedback({
       type: "success",
       text: `Added ${quantity} to your bag.`,
     });
+    toast.success(successText);
     setQuantity(1);
   };
 

@@ -6,12 +6,14 @@ import type { Coupon, Product } from "@/types/database";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { formatINR } from "@/lib/format";
+import { useToast } from "@/components/ui/Toaster";
 
 interface CouponManagerProps {
   products: Pick<Product, "id" | "name" | "is_archived">[];
 }
 
 export function CouponManager({ products }: CouponManagerProps) {
+  const { toast } = useToast();
   const [coupons, setCoupons] = React.useState<Coupon[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [migrationRequired, setMigrationRequired] = React.useState(false);
@@ -78,7 +80,9 @@ export function CouponManager({ products }: CouponManagerProps) {
       });
       const json = await res.json();
       if (!res.ok) {
-        setError(json.error ?? "Unable to create coupon.");
+        const msg = json.error ?? "Unable to create coupon.";
+        setError(msg);
+        toast.error(msg);
         return;
       }
 
@@ -91,9 +95,13 @@ export function CouponManager({ products }: CouponManagerProps) {
       setMaxUses("");
       setExpiresAt("");
       setNewUsersOnly(false);
-      setSuccess(`Coupon "${json.coupon.code}" created successfully.`);
+      const msg = `Coupon "${json.coupon.code}" created successfully.`;
+      setSuccess(msg);
+      toast.success(msg);
     } catch {
-      setError("Network error while creating coupon.");
+      const msg = "Network error while creating coupon.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setCreating(false);
     }
@@ -110,13 +118,18 @@ export function CouponManager({ products }: CouponManagerProps) {
       });
       const json = await res.json();
       if (!res.ok) {
-        setError(json.error ?? "Unable to update coupon status.");
+        const msg = json.error ?? "Unable to update coupon status.";
+        setError(msg);
+        toast.error(msg);
         return;
       }
       setCoupons((prev) =>
         prev.map((c) =>
           c.id === coupon.id ? { ...c, is_active: json.coupon.is_active } : c
         )
+      );
+      toast.info(
+        `Coupon "${coupon.code}" ${json.coupon.is_active ? "activated" : "paused"}.`
       );
     } finally {
       setBusyId(null);
@@ -132,10 +145,13 @@ export function CouponManager({ products }: CouponManagerProps) {
       });
       if (!res.ok) {
         const json = await res.json().catch(() => null);
-        setError(json?.error ?? "Unable to delete coupon.");
+        const msg = json?.error ?? "Unable to delete coupon.";
+        setError(msg);
+        toast.error(msg);
         return;
       }
       setCoupons((prev) => prev.filter((c) => c.id !== coupon.id));
+      toast.info(`Deleted coupon "${coupon.code}".`);
     } finally {
       setBusyId(null);
     }

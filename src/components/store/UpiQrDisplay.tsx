@@ -51,7 +51,7 @@ export function UpiQrDisplay({
   };
 
   return (
-    <div className="rounded-md border border-hairline bg-canvas p-5 space-y-5">
+    <div className="rounded-md border border-hairline bg-canvas p-4 sm:p-5 space-y-5 overflow-hidden">
       <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
         {upiQrUrl ? (
           <div className="w-52 sm:w-56 max-w-full shrink-0 rounded-md border border-hairline bg-surface overflow-hidden">
@@ -77,7 +77,7 @@ export function UpiQrDisplay({
           </div>
         )}
 
-        <div className="flex-1 space-y-3 text-center sm:text-left">
+        <div className="w-full sm:flex-1 min-w-0 space-y-3 text-center sm:text-left">
           <div>
             <p className="text-[11px] uppercase tracking-[0.14em] text-ink-muted">
               Payable Amount
@@ -111,7 +111,7 @@ export function UpiQrDisplay({
             </div>
           </div>
 
-          <div className="text-xs text-ink-secondary space-y-1 pt-1 text-left">
+          <div className="text-xs text-ink-secondary space-y-1 pt-1 text-left break-words">
             <p className="font-semibold text-ink">
               How to pay with Google Pay, PhonePe, Paytm or any UPI app:
             </p>

@@ -4,6 +4,7 @@ import * as React from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, HelpCircle, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toaster";
 
 const QUERY_TOPICS = [
   "Order Status",
@@ -25,6 +26,7 @@ export function HelpWidget({ defaultEmail }: { defaultEmail?: string | null }) {
   const [error, setError] = React.useState<string | null>(null);
   const [submitted, setSubmitted] = React.useState(false);
   const prefersReducedMotion = useReducedMotion();
+  const { toast } = useToast();
 
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -46,13 +48,18 @@ export function HelpWidget({ defaultEmail }: { defaultEmail?: string | null }) {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Unable to send your query.");
+        const msg = data.error ?? "Unable to send your query.";
+        setError(msg);
+        toast.error(msg);
         return;
       }
       setSubmitted(true);
       setMessage("");
+      toast.success("Your message was sent to PVN Mart support!");
     } catch {
-      setError("Network error. Please try again.");
+      const msg = "Network error. Please try again.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }

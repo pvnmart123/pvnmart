@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, Upload } from "lucide-react";
 import type { StoreSettings } from "@/types/database";
 import { Button } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toaster";
 
 const PROOF_FORMAT_OPTIONS = [
   { mime: "image/jpeg", label: "JPEG (.jpg)" },
@@ -14,6 +15,7 @@ const PROOF_FORMAT_OPTIONS = [
 
 export function SettingsForm({ initial }: { initial: StoreSettings }) {
   const router = useRouter();
+  const { toast } = useToast();
   const [form, setForm] = React.useState({
     storeName: initial.store_name,
     storeTagline: initial.store_tagline,
@@ -87,10 +89,13 @@ export function SettingsForm({ initial }: { initial: StoreSettings }) {
       });
       const json = await res.json();
       if (!res.ok) {
-        setError(json.error ?? "Upload failed.");
+        const msg = json.error ?? "Upload failed.";
+        setError(msg);
+        toast.error(msg);
         return;
       }
       setForm((prev) => ({ ...prev, [field]: json.url }));
+      toast.success("Image uploaded successfully.");
     } finally {
       setUploadingField(null);
     }
@@ -128,13 +133,18 @@ export function SettingsForm({ initial }: { initial: StoreSettings }) {
       });
       const json = await res.json();
       if (!res.ok) {
-        setError(json.error ?? "Failed to update business settings.");
+        const msg = json.error ?? "Failed to update business settings.";
+        setError(msg);
+        toast.error(msg, { title: "Save failed" });
         return;
       }
       setSaved(true);
+      toast.success("Business settings saved successfully.");
       router.refresh();
     } catch {
-      setError("Network error while saving settings.");
+      const msg = "Network error while saving settings.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }

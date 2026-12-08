@@ -6,6 +6,7 @@ import {
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import "./globals.css";
+import { ToastProvider } from "@/components/ui/Toaster";
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-sans",
@@ -55,7 +56,7 @@ export default function RootLayout({
       className={`${plusJakarta.variable} ${playfairDisplay.variable} ${notoSansTelugu.variable} ${geistMono.variable} h-full`}
     >
       <body className="min-h-full flex flex-col bg-canvas text-ink selection:bg-accent-soft selection:text-accent">
-        {children}
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );

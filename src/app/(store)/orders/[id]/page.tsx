@@ -190,9 +190,7 @@ async function OrderDetailContent({
             <div className="flex justify-between text-ink-secondary">
               <span>Shipping</span>
               <span className="tabular-nums text-ink">
-                {Number(order.shipping_amount) === 0
-                  ? "Complimentary"
-                  : formatINR(Number(order.shipping_amount))}
+                {formatINR(Number(order.shipping_amount))}
               </span>
             </div>
             <div className="flex justify-between font-semibold text-ink pt-2 border-t border-hairline">

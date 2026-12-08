@@ -1,8 +1,28 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { formatINR } from "@/lib/format";
 import type { OrderStatus } from "@/types/database";
 
 const DEFAULT_FROM_EMAIL = "PVN Mart <orders@pvnmart.com>";
+const LOGO_CID = "pvn-logo";
+const PUBLIC_FALLBACK_LOGO_URL = "https://www.pvnmart.com/app-logo.jpeg";
+
+let cachedLogoBase64: string | null | undefined;
+
+async function getInlineLogoBase64(): Promise<string | null> {
+  if (cachedLogoBase64 !== undefined) {
+    return cachedLogoBase64;
+  }
+  try {
+    const logoPath = path.join(process.cwd(), "public", "app-logo.jpeg");
+    const buf = await readFile(logoPath);
+    cachedLogoBase64 = buf.toString("base64");
+  } catch {
+    cachedLogoBase64 = null;
+  }
+  return cachedLogoBase64;
+}
 
 function getSiteUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_URL || "https://www.pvnmart.com").replace(
@@ -32,6 +52,28 @@ async function sendResendEmail(params: {
   }
 
   const from = process.env.RESEND_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL;
+  const logoBase64 = await getInlineLogoBase64();
+  const resolvedHtml = params.html.replace(
+    "__PVN_LOGO_SRC__",
+    logoBase64 ? `cid:${LOGO_CID}` : PUBLIC_FALLBACK_LOGO_URL
+  );
+
+  const payload: Record<string, unknown> = {
+    from,
+    to: [params.to],
+    subject: params.subject,
+    html: resolvedHtml,
+  };
+
+  if (logoBase64) {
+    payload.attachments = [
+      {
+        filename: "app-logo.jpeg",
+        content: logoBase64,
+        content_id: LOGO_CID,
+      },
+    ];
+  }
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -40,12 +82,7 @@ async function sendResendEmail(params: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        from,
-        to: [params.to],
-        subject: params.subject,
-        html: params.html,
-      }),
+      body: JSON.stringify(payload),
     });
 
     if (!res.ok) {
@@ -217,7 +254,7 @@ function renderOrderEmailHtml(options: {
               <table role="presentation" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td style="vertical-align:middle; padding-right:12px;">
-                    <img src="${escapeHtml(siteUrl)}/app-logo.jpeg" alt="PVN Mart" width="42" height="42" style="display:block; width:42px; height:42px; border-radius:999px; border:2px solid #E8F0E9; background-color:#FFFFFF; object-fit:cover;" />
+                    <img src="__PVN_LOGO_SRC__" alt="PVN Mart" width="42" height="42" style="display:block; width:42px; height:42px; border-radius:999px; border:2px solid #E8F0E9; background-color:#FFFFFF; object-fit:cover;" />
                   </td>
                   <td style="vertical-align:middle;">
                     <div style="font-family:Georgia, 'Times New Roman', serif; font-size:22px; line-height:1.1; color:#FFFFFF;">PVN Mart</div>
@@ -257,11 +294,9 @@ function renderOrderEmailHtml(options: {
                 ${discountRow}
                 <tr>
                   <td style="padding:4px 0 10px 0; font-size:13px; color:#515850;">Shipping</td>
-                  <td align="right" style="padding:4px 0 10px 0; font-size:13px; color:#202720;">${
-                    ctx.shipping_amount === 0
-                      ? "Complimentary"
-                      : escapeHtml(formatINR(ctx.shipping_amount))
-                  }</td>
+                  <td align="right" style="padding:4px 0 10px 0; font-size:13px; color:#202720;">${escapeHtml(
+                    formatINR(ctx.shipping_amount)
+                  )}</td>
                 </tr>
                 <tr>
                   <td style="padding:12px 0 0 0; border-top:1px solid #E8E4DA; font-size:15px; font-weight:700; color:#202720;">Total</td>

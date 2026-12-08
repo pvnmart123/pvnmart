@@ -7,11 +7,13 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
 import { PasswordInput } from "@/components/ui/PasswordInput";
+import { useToast } from "@/components/ui/Toaster";
 
 function RegisterFormInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirect") || "/account";
+  const { toast } = useToast();
 
   const [fullName, setFullName] = React.useState("");
   const [phone, setPhone] = React.useState("");
@@ -55,10 +57,12 @@ function RegisterFormInner() {
 
       if (signUpError) {
         setError(signUpError.message);
+        toast.error(signUpError.message, { title: "Could not create account" });
         return;
       }
 
       if (data.session) {
+        toast.success("Account created! Welcome to PVN Mart.");
         router.push(redirectTo);
         router.refresh();
       } else if (
@@ -66,18 +70,21 @@ function RegisterFormInner() {
         Array.isArray(data.user.identities) &&
         data.user.identities.length === 0
       ) {
-        setError(
-          "An account with this email is already registered. Please sign in instead."
-        );
+        const msg =
+          "An account with this email is already registered. Please sign in instead.";
+        setError(msg);
+        toast.error(msg, { title: "Email already exists" });
       } else {
         setStep("otp");
         setResendCooldown(30);
-        setNotice(
-          `We sent a verification code to ${email.trim()}. Enter the code below to finish creating your account.`
-        );
+        const msg = `We sent a verification code to ${email.trim()}. Enter the code below to finish creating your account.`;
+        setNotice(msg);
+        toast.info(`Verification OTP sent to ${email.trim()}`);
       }
     } catch {
-      setError("Unable to create account. Check Supabase configuration.");
+      const msg = "Unable to create account. Check Supabase configuration.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -105,13 +112,17 @@ function RegisterFormInner() {
 
       if (verifyError) {
         setError(verifyError.message);
+        toast.error(verifyError.message, { title: "Verification failed" });
         return;
       }
 
+      toast.success("Email verified! Welcome to PVN Mart.");
       router.push(redirectTo);
       router.refresh();
     } catch {
-      setError("Unable to verify code. Please try again.");
+      const msg = "Unable to verify code. Please try again.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -131,12 +142,17 @@ function RegisterFormInner() {
       });
       if (resendError) {
         setError(resendError.message);
+        toast.error(resendError.message);
         return;
       }
       setResendCooldown(30);
-      setNotice(`A fresh verification code has been sent to ${email.trim()}.`);
+      const msg = `A fresh verification code has been sent to ${email.trim()}.`;
+      setNotice(msg);
+      toast.success(msg);
     } catch {
-      setError("Unable to resend verification code.");
+      const msg = "Unable to resend verification code.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setResending(false);
     }

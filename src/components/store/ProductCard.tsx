@@ -7,11 +7,13 @@ import { Check, ShoppingCart } from "lucide-react";
 import type { Product } from "@/types/database";
 import { formatINR } from "@/lib/format";
 import { useCart } from "./CartProvider";
+import { useToast } from "@/components/ui/Toaster";
 
 const CARD_SLIDE_INTERVAL_MS = 3500;
 
 export function ProductCard({ product }: { product: Product }) {
   const { addItem, items } = useCart();
+  const { toast } = useToast();
   const [justAdded, setJustAdded] = React.useState(false);
   const [activeImageIndex, setActiveImageIndex] = React.useState(0);
   const [isHovered, setIsHovered] = React.useState(false);
@@ -65,7 +67,10 @@ export function ProductCard({ product }: { product: Product }) {
     );
     if (res.ok) {
       setJustAdded(true);
+      toast.success(`Added "${product.name}" to your cart.`);
       setTimeout(() => setJustAdded(false), 1400);
+    } else if (res.message) {
+      toast.error(res.message);
     }
   };
 

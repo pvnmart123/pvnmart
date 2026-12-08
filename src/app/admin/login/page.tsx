@@ -9,11 +9,13 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { AuthBackdrop } from "@/components/ui/AuthBackdrop";
+import { useToast } from "@/components/ui/Toaster";
 
 function AdminLoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirect") || "/admin";
+  const { toast } = useToast();
 
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
@@ -33,7 +35,12 @@ function AdminLoginForm() {
         });
 
       if (signInError || !data.user) {
-        setError(signInError?.message ?? "Invalid credentials.");
+        const msg =
+          signInError?.message === "Invalid login credentials"
+            ? "Invalid admin email or password."
+            : signInError?.message ?? "Invalid credentials.";
+        setError(msg);
+        toast.error(msg, { title: "Admin sign in failed" });
         return;
       }
 
@@ -46,14 +53,19 @@ function AdminLoginForm() {
 
       if (!adminRow) {
         await supabase.auth.signOut();
-        setError("Access denied: this account does not have administrator privileges.");
+        const msg = "Access denied: this account does not have administrator privileges.";
+        setError(msg);
+        toast.error(msg, { title: "Access denied" });
         return;
       }
 
+      toast.success("Signed in to PVN Mart Merchant Console.");
       router.push(redirectTo);
       router.refresh();
     } catch {
-      setError("Authentication failed. Verify Supabase configuration.");
+      const msg = "Authentication failed. Verify Supabase configuration.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
