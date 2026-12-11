@@ -84,10 +84,6 @@ export const metadata: Metadata = {
       "Handpicked groceries, wood-pressed oils, grains, spices & fresh produce delivered from Turakapeta, Srikakulam 532458.",
     images: ["/images/hero-produce.jpg"],
   },
-  icons: {
-    icon: "/app-logo.jpeg",
-    apple: "/app-logo.jpeg",
-  },
 };
 
 export default function RootLayout({
