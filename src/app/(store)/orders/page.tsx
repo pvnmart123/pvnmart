@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -8,6 +9,13 @@ import { formatDate, formatINR } from "@/lib/format";
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
+
+export const metadata: Metadata = {
+  title: "My Orders",
+  description:
+    "Track your PVN Mart grocery orders, payment verification status, and delivery updates.",
+  robots: { index: false, follow: false },
+};
 
 async function OrdersListContent() {
   const user = await getCurrentUser();

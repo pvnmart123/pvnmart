@@ -1,9 +1,17 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/guards";
 import { getCustomerAddresses, getCustomerProfile } from "@/lib/data/store";
 import { AccountManager } from "@/components/store/AccountManager";
 import { Skeleton } from "@/components/ui/Skeleton";
+
+export const metadata: Metadata = {
+  title: "My Account",
+  description:
+    "Manage your PVN Mart customer profile and saved delivery addresses.",
+  robots: { index: false, follow: false },
+};
 
 async function AccountContent() {
   const user = await getCurrentUser();

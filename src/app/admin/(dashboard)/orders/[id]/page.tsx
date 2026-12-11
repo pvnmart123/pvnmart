@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -7,6 +8,12 @@ import { formatDateTime, formatINR } from "@/lib/format";
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/ui/Badge";
 import { OrderDetailActions } from "@/components/admin/OrderDetailActions";
 import { Skeleton } from "@/components/ui/Skeleton";
+
+export const metadata: Metadata = {
+  title: "Order Fulfilment Details",
+  description:
+    "Verify payment proof, review customer shipping info, and advance order status.",
+};
 
 async function AdminOrderDetailContent({
   params,

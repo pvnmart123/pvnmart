@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getPendingUpiVerifications } from "@/lib/data/admin";
 import { VerificationQueue } from "@/components/admin/VerificationQueue";
 import { Skeleton } from "@/components/ui/Skeleton";
+
+export const metadata: Metadata = {
+  title: "UPI Payment Verifications",
+  description:
+    "Inspect customer UPI payment screenshots and verify or reject pending PVN Mart orders.",
+};
 
 async function VerificationsContent() {
   const pendingOrders = await getPendingUpiVerifications();

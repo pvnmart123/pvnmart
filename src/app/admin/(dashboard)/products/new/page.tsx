@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getAdminCategories } from "@/lib/data/admin";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { Skeleton } from "@/components/ui/Skeleton";
+
+export const metadata: Metadata = {
+  title: "Add Product",
+  description:
+    "Create a new grocery listing with pricing, Telugu sub-label, stock, and up to 4 images.",
+};
 
 async function NewProductContent() {
   const categories = await getAdminCategories();

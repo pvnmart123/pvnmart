@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getAdminOrders } from "@/lib/data/admin";
 import { formatDate, formatINR } from "@/lib/format";
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
+
+export const metadata: Metadata = {
+  title: "Orders",
+  description:
+    "Filter, inspect, and update fulfilment statuses across all PVN Mart customer orders.",
+};
 
 interface AdminOrdersPageProps {
   searchParams: Promise<{

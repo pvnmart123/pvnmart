@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getAdminCategories } from "@/lib/data/admin";
 import { CategoryManager } from "@/components/admin/CategoryManager";
 import { Skeleton } from "@/components/ui/Skeleton";
+
+export const metadata: Metadata = {
+  title: "Categories",
+  description:
+    "Organize PVN Mart grocery categories, sort order, and storefront category imagery.",
+};
 
 async function CategoriesContent() {
   const categories = await getAdminCategories();

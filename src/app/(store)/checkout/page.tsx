@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/guards";
@@ -8,6 +9,13 @@ import {
 } from "@/lib/data/store";
 import { CheckoutForm } from "@/components/store/CheckoutForm";
 import { Skeleton } from "@/components/ui/Skeleton";
+
+export const metadata: Metadata = {
+  title: "Checkout — Delivery & Payment",
+  description:
+    "Enter your delivery details, apply a coupon code, and pay via UPI or Cash on Delivery on PVN Mart.",
+  robots: { index: false, follow: false },
+};
 
 async function CheckoutContainer() {
   const user = await getCurrentUser();

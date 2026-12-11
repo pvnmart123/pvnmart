@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -13,6 +14,13 @@ import { formatDateTime, formatINR } from "@/lib/format";
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/ui/Badge";
 import { OrderTimeline } from "@/components/store/OrderTimeline";
 import { Skeleton } from "@/components/ui/Skeleton";
+
+export const metadata: Metadata = {
+  title: "Order Details",
+  description:
+    "View itemized receipt, UPI verification progress, and live delivery status for your PVN Mart order.",
+  robots: { index: false, follow: false },
+};
 
 async function OrderDetailContent({
   params,

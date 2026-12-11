@@ -1,7 +1,15 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getStoreSettings } from "@/lib/data/store";
 import { CartView } from "@/components/store/CartView";
 import { Skeleton } from "@/components/ui/Skeleton";
+
+export const metadata: Metadata = {
+  title: "Shopping Cart",
+  description:
+    "Review items in your PVN Mart shopping cart, apply available coupons, and proceed to checkout.",
+  robots: { index: false, follow: false },
+};
 
 async function CartContainer() {
   const settings = await getStoreSettings();

@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getAdminSupportQueries } from "@/lib/data/admin";
 import { SupportQueriesManager } from "@/components/admin/SupportQueriesManager";
 import { Skeleton } from "@/components/ui/Skeleton";
+
+export const metadata: Metadata = {
+  title: "Customer Support Queries",
+  description:
+    "Review and respond to customer questions submitted through the PVN Mart storefront Help widget.",
+};
 
 async function SupportQueriesContent() {
   const queries = await getAdminSupportQueries();

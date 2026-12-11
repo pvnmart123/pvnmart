@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
@@ -13,6 +14,12 @@ import { getAdminDashboardStats } from "@/lib/data/admin";
 import { formatDate, formatINR } from "@/lib/format";
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
+
+export const metadata: Metadata = {
+  title: "Dashboard Overview",
+  description:
+    "Monitor PVN Mart daily orders, pending UPI verifications, revenue, and stock alerts.",
+};
 
 async function DashboardOverviewContent() {
   const stats = await getAdminDashboardStats();

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -10,6 +11,16 @@ import {
 import { getStoreSettings } from "@/lib/data/store";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Skeleton } from "@/components/ui/Skeleton";
+
+export const metadata: Metadata = {
+  title: {
+    default: "Merchant Console",
+    template: "%s | PVN Mart Admin",
+  },
+  description:
+    "PVN Mart Merchant Console for order fulfilment, UPI verification, catalog management, and store settings.",
+  robots: { index: false, follow: false },
+};
 
 async function ProtectedAdminContainer({
   children,

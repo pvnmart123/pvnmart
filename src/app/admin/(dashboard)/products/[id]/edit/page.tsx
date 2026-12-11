@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getAdminCategories, getAdminProductById } from "@/lib/data/admin";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { Skeleton } from "@/components/ui/Skeleton";
+
+export const metadata: Metadata = {
+  title: "Edit Product",
+  description:
+    "Update product pricing, stock, Telugu search keywords, and gallery images on PVN Mart.",
+};
 
 async function EditProductContent({
   params,

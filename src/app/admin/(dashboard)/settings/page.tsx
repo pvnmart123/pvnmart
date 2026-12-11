@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getStoreSettings } from "@/lib/data/store";
 import { getAdminProducts } from "@/lib/data/admin";
 import { SettingsForm } from "@/components/admin/SettingsForm";
 import { CouponManager } from "@/components/admin/CouponManager";
 import { Skeleton } from "@/components/ui/Skeleton";
+
+export const metadata: Metadata = {
+  title: "Business Settings",
+  description:
+    "Configure store branding, UPI details, shipping thresholds, offer banners, discount coupons, and policies.",
+};
 
 async function SettingsContent() {
   const [settings, products] = await Promise.all([

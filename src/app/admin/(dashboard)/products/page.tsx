@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Plus } from "lucide-react";
@@ -6,6 +7,12 @@ import { formatINR } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
 import { ProductListActions } from "@/components/admin/ProductListActions";
 import { Skeleton } from "@/components/ui/Skeleton";
+
+export const metadata: Metadata = {
+  title: "Products",
+  description:
+    "Manage PVN Mart grocery inventory, pricing, stock levels, and product photography.",
+};
 
 async function AdminProductsContent() {
   const products = await getAdminProducts();
