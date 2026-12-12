@@ -10,7 +10,7 @@ import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toaster";
 import { getSiteBaseUrl } from "@/lib/seo/public";
 
-const GTM_ID = "GTM-58B6GF34";
+const GTM_ID = "GTM-W6DM274V";
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-sans",
